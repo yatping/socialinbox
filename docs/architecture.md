@@ -51,13 +51,22 @@ to email-like fields (subject, snippet, date label) lives in
 
 **The controller** (`src/content/controller.ts`) ties everything together:
 it owns the overlay host element, view state (inbox or thread), read state,
-settings, the boss key (Alt+Shift+M) and the tab disguise (title and
+settings, the boss key (Alt+Shift+M), the decoy key (Esc) and the tab disguise (title and
 favicon). It groups inbox posts into one row per conversation and follows
 the site's back/forward navigation.
 
 **Registries**: `src/sources/index.ts` lists adapters,
 `src/sources/captures.ts` lists capture specs, `src/themes/index.ts` lists
 themes. The popup builds its menus from them.
+
+## Decoy inbox
+
+<kbd>Esc</kbd> makes the controller build its `ViewModel` from
+`src/core/decoy.ts` (made-up work mail) instead of the store, so every theme
+shows it with no extra code. While the decoy is up, `loadMore`,
+`showOriginal` and `refresh` do nothing, so no click leads back to the site.
+The flag lives in `sessionStorage` so the decoy survives the page reloads
+some sites do on navigation.
 
 ## Pictures
 

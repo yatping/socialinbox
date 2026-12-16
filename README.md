@@ -33,6 +33,9 @@ Nothing leaves your browser.
   folder pane, message list and reading pane.
 - **Pictures stay hidden** until you click **Show pictures**, like images in
   an email from an unknown sender. You can turn this off in the settings.
+- **Decoy inbox.** Press <kbd>Esc</kbd> and the feed is replaced by made-up
+  work mail (IT notices, meeting updates) in the same look. Press it again to
+  come back.
 - **Boss key.** Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> to switch
   between the inbox and the real site.
 - **Tab disguise.** While the inbox is showing, the tab's title and icon look
@@ -97,6 +100,8 @@ usual. The page opens as an inbox.
 - Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>
   (<kbd>⌥</kbd>+<kbd>⇧</kbd>+<kbd>M</kbd> on macOS) to show the real site, and
   again to go back to the inbox.
+- Press <kbd>Esc</kbd> to show made-up work mail instead of your feed, and
+  again to bring the feed back. It stays up if the page reloads.
 - **Reply**, **Forward** and the open-in-new icon switch to the real site, so
   you can act on the post there.
 - Click the toolbar icon to pick a theme for each site or turn SocialInbox off.

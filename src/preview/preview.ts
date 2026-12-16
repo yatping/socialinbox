@@ -1,6 +1,6 @@
 // Theme preview page for development: renders a theme with sample posts and
 // no extension APIs. Query params: ?theme=<id>&thread=<postId>&now=<ISO time>&lang=<BCP 47>&logo=demo
-// (`pictures=show` shows attached pictures without asking; `sample=zh` uses Traditional Chinese posts; `logo=demo` shows a made-up company logo, as if the user had uploaded one).
+// (`decoy=1` starts in the decoy inbox; `pictures=show` shows attached pictures without asking; `sample=zh` uses Traditional Chinese posts; `logo=demo` shows a made-up company logo, as if the user had uploaded one).
 // (`now` pins the clock and `lang` the formatting locale, for stable screenshots).
 import type { SourceAdapter } from '../core/adapter';
 import { PostStore } from '../core/store';
@@ -28,6 +28,8 @@ const adapter: SourceAdapter = {
   currentPostId: () => thread,
 };
 
+if (params.get('decoy') === '1') sessionStorage.setItem('socialinbox:decoy', '1');
+else sessionStorage.removeItem('socialinbox:decoy');
 const store = new PostStore();
 const controller = new Controller(adapter, store, {
   enabled: true,

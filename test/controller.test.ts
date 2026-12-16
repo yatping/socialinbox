@@ -9,7 +9,10 @@ import { makePost } from './helpers';
 const frame = () => new Promise((r) => setTimeout(r, 30));
 
 let current: Controller | undefined;
-afterEach(() => current?.destroy());
+afterEach(() => {
+  current?.destroy();
+  sessionStorage.clear();
+});
 
 function setup() {
   document.title = 'Home / Site';
@@ -32,6 +35,8 @@ function setup() {
 
 const bossKey = () =>
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', altKey: true, shiftKey: true, bubbles: true }));
+
+const escKey = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
 describe('Controller', () => {
   it('shows an inbox grouped by conversation and disguises the tab', async () => {
@@ -108,6 +113,32 @@ describe('Controller', () => {
     expect(shadow()!.querySelector('img[src="https://img/p.jpg"]')).not.toBeNull();
     controller.setSettings({ ...DEFAULT_SETTINGS, showPictures: true });
     expect(shadow()!.querySelector('.pics-btn')).toBeNull();
+  });
+
+  it('Esc swaps the feed for made-up work mail that never leads to the site, and back', async () => {
+    const { store, shadow, adapter } = setup();
+    store.add([{ post: makePost({ id: '1', text: 'My social post' }), origin: 'timeline' }]);
+    await frame();
+    escKey();
+    expect(shadow()!.textContent).not.toContain('My social post');
+    expect(shadow()!.textContent).toContain('IT Service Desk');
+    expect(document.title).toBe('Inbox (3) - Mail');
+    (shadow()!.querySelector('[role="listitem"]') as HTMLElement).click();
+    expect(adapter.openThread).not.toHaveBeenCalled();
+    expect(shadow()!.querySelectorAll('article')).toHaveLength(1);
+    (shadow()!.querySelector('[title="Open original"]') as HTMLElement).click();
+    expect(shadow()).toBeDefined();
+    escKey();
+    expect(shadow()!.textContent).toContain('My social post');
+  });
+
+  it('keeps the decoy up across a page reload', async () => {
+    setup();
+    escKey();
+    current!.destroy();
+    const { shadow } = setup();
+    await frame();
+    expect(shadow()!.textContent).toContain('IT Service Desk');
   });
 
   it('turns off when disabled in settings', async () => {

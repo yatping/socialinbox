@@ -1,5 +1,6 @@
 import type { SourceAdapter } from '../core/adapter';
 import { DEFAULT_BRANDING, type Branding } from '../core/branding';
+import { DECOY_UNREAD, decoyPosts } from '../core/decoy';
 import type { Post } from '../core/model';
 import { themeFor, type Settings } from '../core/settings';
 import type { PostStore } from '../core/store';
@@ -26,6 +27,8 @@ export class Controller {
   private read = loadRead();
   /** Conversations whose pictures the user chose to show, for this page's lifetime. */
   private revealed = new Set<string>();
+  /** The decoy inbox (Esc), when it is showing. */
+  private decoy?: Decoy;
   private frame = 0;
   private disguise: TabDisguise;
   private gotData = false;
@@ -53,6 +56,7 @@ export class Controller {
       this.view = 'thread';
       this.threadPostId = initial;
     }
+    if (loadFlag(DECOY_KEY)) this.decoy = newDecoy();
     window.addEventListener('keydown', this.onKey, true);
     window.addEventListener('popstate', this.onPopState);
     // Re-render once settling ends, so a truly empty view stops saying "Loading".
@@ -153,6 +157,7 @@ export class Controller {
   }
 
   private viewModel(): ViewModel {
+    if (this.decoy) return this.decoyViewModel(this.decoy);
     const inbox = this.rows();
     const root = this.threadPostId ? this.store.get(this.threadPostId) : undefined;
     return {
@@ -166,6 +171,33 @@ export class Controller {
       logoUrl: this.branding.logo,
       picturesHidden: !this.settings.showPictures && !(root && this.revealed.has(root.conversationId)),
     };
+  }
+
+  private decoyViewModel(d: Decoy): ViewModel {
+    const inbox = d.posts.map((post, i) => ({
+      post,
+      count: 1,
+      unread: i < DECOY_UNREAD && !d.read.has(post.id),
+    }));
+    const root = d.posts.find((p) => p.id === d.openId);
+    return {
+      sourceName: 'Mail',
+      view: root ? 'thread' : 'inbox',
+      inbox,
+      thread: root ? [root] : [],
+      threadRoot: root,
+      loading: false,
+      unreadCount: inbox.filter((r) => r.unread).length,
+      logoUrl: this.branding.logo,
+      picturesHidden: true,
+    };
+  }
+
+  /** Swap the feed for made-up work mail, or back. */
+  private toggleDecoy(): void {
+    this.decoy = this.decoy ? undefined : newDecoy();
+    saveFlag(DECOY_KEY, !!this.decoy);
+    this.render();
   }
 
   private settling(): boolean {
@@ -190,6 +222,12 @@ export class Controller {
 
   private actions: ViewActions = {
     openPost: (post: Post) => {
+      if (this.decoy) {
+        this.decoy.openId = post.id;
+        this.decoy.read.add(post.id);
+        this.render();
+        return;
+      }
       this.read.add(post.conversationId);
       saveRead(this.read);
       this.view = 'thread';
@@ -198,14 +236,26 @@ export class Controller {
       this.render();
     },
     back: () => {
+      if (this.decoy) {
+        this.decoy.openId = undefined;
+        this.render();
+        return;
+      }
       if (this.view === 'thread' && this.adapter.currentPostId?.(location)) this.adapter.closeThread();
       this.view = 'inbox';
       this.threadPostId = undefined;
       this.render();
     },
-    loadMore: () => this.adapter.loadMore(),
-    showOriginal: () => this.setVisible(false),
-    refresh: () => location.reload(),
+    // In the decoy, nothing may lead back to the site.
+    loadMore: () => {
+      if (!this.decoy) this.adapter.loadMore();
+    },
+    showOriginal: () => {
+      if (!this.decoy) this.setVisible(false);
+    },
+    refresh: () => {
+      if (!this.decoy) location.reload();
+    },
     showPictures: () => {
       const root = this.threadPostId ? this.store.get(this.threadPostId) : undefined;
       if (!root) return;
@@ -220,10 +270,16 @@ export class Controller {
   }
 
   private onKey = (e: KeyboardEvent) => {
-    if (!isBossKey(e) || !this.settings.enabled) return;
-    e.preventDefault();
-    e.stopPropagation();
-    this.setVisible(!this.visible);
+    if (!this.settings.enabled) return;
+    if (isBossKey(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.setVisible(!this.visible);
+    } else if (this.theme && isDecoyKey(e)) {
+      e.preventDefault();
+      e.stopPropagation();
+      this.toggleDecoy();
+    }
   };
 
   /** Follow the site when the user uses the browser's back/forward buttons. */
@@ -238,6 +294,36 @@ export class Controller {
     }
     this.schedule();
   };
+}
+
+interface Decoy {
+  posts: Post[];
+  openId?: string;
+  read: Set<string>;
+}
+
+function newDecoy(): Decoy {
+  return { posts: decoyPosts(), read: new Set() };
+}
+
+// The decoy stays up across the page reloads some sites do on navigation.
+const DECOY_KEY = 'socialinbox:decoy';
+
+function loadFlag(key: string): boolean {
+  try {
+    return sessionStorage.getItem(key) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveFlag(key: string, on: boolean): void {
+  try {
+    if (on) sessionStorage.setItem(key, '1');
+    else sessionStorage.removeItem(key);
+  } catch {
+    // Blocked storage: the decoy just won't survive a reload.
+  }
 }
 
 // Read state lives in the tab's sessionStorage so it survives the page
@@ -263,6 +349,11 @@ function saveRead(read: Set<string>): void {
 /** Alt+Shift+M (Option+Shift+M on macOS). */
 export function isBossKey(e: KeyboardEvent): boolean {
   return e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyM';
+}
+
+/** Esc with no modifiers: the decoy inbox. */
+export function isDecoyKey(e: KeyboardEvent): boolean {
+  return e.key === 'Escape' && !e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey;
 }
 
 /** Keeps the tab's title and favicon looking like a mail client, and restores them after. */

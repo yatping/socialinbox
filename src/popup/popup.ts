@@ -73,7 +73,9 @@ async function main() {
         el('kbd', null, 'Shift'),
         '+',
         el('kbd', null, 'M'),
-        ' on the site to switch between the inbox and the real page.',
+        ' on the site to switch between the inbox and the real page. ',
+        el('kbd', null, 'Esc'),
+        ' shows made-up work mail instead of your feed.',
       ),
       el('p', { class: 'hint small' }, 'Everything runs in your browser. Nothing is sent anywhere.'),
       el(
