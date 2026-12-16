@@ -29,8 +29,9 @@ Nothing leaves your browser.
 - **Conversations as email threads.** Open a row to read the post and its
   replies as messages. Quoted posts appear as forwarded messages, and photos
   and videos as attachments.
-- **Two looks.** A Gmail-style layout, and an Outlook-style layout with a
-  folder pane, message list and reading pane.
+- **Three looks.** A Gmail-style layout, an Outlook-style layout with a
+  folder pane, message list and reading pane, and a code review queue where
+  each conversation is a pull request waiting for your review.
 - **Pictures stay hidden** until you click **Show pictures**, like images in
   an email from an unknown sender. You can turn this off in the settings.
 - **Decoy inbox.** Press <kbd>Esc</kbd> and the feed is replaced by made-up
@@ -64,10 +65,10 @@ Nothing leaves your browser.
 
 ## Supported sites
 
-| Site        | Gmail-style | Outlook-style |
-| ----------- | :---------: | :-----------: |
-| X (Twitter) |     ✅      |      ✅       |
-| Threads     |     ✅      |      ✅       |
+| Site        | Gmail-style | Outlook-style | Code review |
+| ----------- | :---------: | :-----------: | :---------: |
+| X (Twitter) |     ✅      |      ✅       |     ✅      |
+| Threads     |     ✅      |      ✅       |     ✅      |
 
 More sites and themes can be added without touching the existing ones; see
 [Contributing](#contributing).

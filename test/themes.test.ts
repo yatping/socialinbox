@@ -55,13 +55,15 @@ describe.each(Object.entries(themes))('theme %s', (_id, { create }) => {
     theme.mount(root, act);
     theme.update(vm());
     expect(root.textContent).toContain('Subject A');
-    expect(root.textContent).toContain('Ada Lovelace');
+    // The sender, by name or (code review) by handle.
+    expect(root.textContent).toMatch(/Ada Lovelace|@ada/);
     // Post text is never parsed as HTML.
     expect(root.querySelector('img[src="x"]')).toBeNull();
     const row = [...root.querySelectorAll('[role="listitem"]')][0] as HTMLElement;
     row.click();
     expect(act.openPost).toHaveBeenCalledOnce();
-    expect(theme.documentTitle(vm())).toMatch(/Inbox \(1\)/);
+    // The unread count shows in the tab title.
+    expect(theme.documentTitle(vm())).toContain('(1)');
   });
 
   it("shows the user's logo in place of the default mark, and back again", () => {
@@ -71,12 +73,13 @@ describe.each(Object.entries(themes))('theme %s', (_id, { create }) => {
     theme.mount(root, actions());
     theme.update(vm());
     expect(root.querySelector('.custom-logo')).toBeNull();
+    const original = root.textContent;
     const logo = 'data:image/png;base64,iVBORw0KGgo=';
     theme.update(vm({ logoUrl: logo }));
     expect(root.querySelector('.custom-logo')?.getAttribute('src')).toBe(logo);
     theme.update(vm());
     expect(root.querySelector('.custom-logo')).toBeNull();
-    expect(root.textContent).toContain('Mail');
+    expect(root.textContent).toBe(original);
   });
 
   it('renders a thread with every message and attachments', () => {

@@ -49,7 +49,7 @@ the requests their users file. Each step is one commit.
 | 15  | Disguise settings: account name/email, custom tab title, an "[External]" subject prefix (in `chrome.storage.local`)                               | done   |
 | 16  | Full-size picture viewer with <kbd>←</kbd>/<kbd>→</kbd>                                                                                           | done   |
 | 17  | Interface in Traditional Chinese as well as English, following the browser's language                                                             | done   |
-| 18  | Code-review theme: the feed as a list of pull requests waiting for review (no third-party branding)                                               | todo   |
+| 18  | Code-review theme: the feed as a list of pull requests waiting for review (no third-party branding)                                               | done   |
 | 19  | Check whether the real page flashes before the overlay mounts on a hard reload; hide it synchronously if so                                       | done   |
 
 Not planned: sorting the inbox or grouping it by date, since the inbox keeps
