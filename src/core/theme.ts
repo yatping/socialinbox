@@ -23,6 +23,8 @@ export interface ViewModel {
   logoUrl?: string;
   /** True when the open conversation's pictures are hidden behind "Show pictures". */
   picturesHidden: boolean;
+  /** The conversation the keyboard cursor is on (j/k), if any. Themes mark that row with aria-current. */
+  cursorId?: string;
 }
 
 export interface ViewActions {

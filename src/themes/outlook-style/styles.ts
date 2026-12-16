@@ -63,7 +63,7 @@ a { color: #0f6cbd; }
 .item:hover { background: #f5f5f5; }
 .item.unread::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: #0f6cbd; }
 .item.selected { background: #cfe4fa; }
-.item:focus { outline: 1px solid #0f6cbd; outline-offset: -1px; }
+.item:focus, .item.cursor { outline: 1px solid #0f6cbd; outline-offset: -1px; }
 .avatar { width: 32px; height: 32px; border-radius: 50%; flex: none; object-fit: cover; }
 .avatar.big { width: 40px; height: 40px; }
 .avatar-fallback { display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 600; }

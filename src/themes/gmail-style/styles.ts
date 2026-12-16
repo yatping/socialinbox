@@ -66,7 +66,7 @@ a { color: #0b57d0; }
 }
 .row.unread { background: #fff; color: #1f1f1f; font-weight: 700; }
 .row:hover { box-shadow: inset 1px 0 0 #dadce0, inset -1px 0 0 #dadce0, 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); position: relative; z-index: 1; }
-.row:focus { outline: none; box-shadow: inset 4px 0 0 #0b57d0; }
+.row:focus, .row.cursor { outline: none; box-shadow: inset 4px 0 0 #0b57d0; }
 .row .star { fill: #c4c7c5; margin-right: 8px; }
 .sender { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 24px; }
 .sender .n { font-weight: 400; font-size: 12px; color: #444746; }

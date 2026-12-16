@@ -30,6 +30,7 @@ export abstract class MailTheme implements Theme {
 
   private lastView: ViewModel['view'] | undefined;
   private lastThreadKey: string | undefined;
+  private lastCursor: string | undefined;
   private inboxScroll = 0;
   private wantMore = true;
   private onScroll = () => {
@@ -72,8 +73,15 @@ export abstract class MailTheme implements Theme {
     if (!switched) this.scroller.scrollTop = keep;
     else this.scroller.scrollTop = vm.view === 'inbox' ? this.inboxScroll : 0;
 
+    // Follow the keyboard cursor, but only when it moves, so it never fights the user's scrolling.
+    if (vm.cursorId !== this.lastCursor || switched) {
+      const row = vm.cursorId ? this.content.querySelector('[aria-current="true"]') : null;
+      row?.scrollIntoView?.({ block: 'nearest' });
+    }
+
     this.lastView = vm.view;
     this.lastThreadKey = threadKey;
+    this.lastCursor = vm.cursorId;
     this.wantMore = true;
     // If the list does not fill the screen yet, ask for more right away.
     if ((this.splitView || vm.view === 'inbox') && !vm.loading) queueMicrotask(this.onScroll);

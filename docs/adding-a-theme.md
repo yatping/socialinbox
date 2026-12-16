@@ -18,8 +18,16 @@ site, so every theme works with every source.
 
 `ViewModel` holds `inbox` rows (one per conversation, with `count` and
 `unread`), the open `thread` (oldest first) and its `threadRoot`, plus
-`loading` and `unreadCount`. `ViewActions` is how the theme asks for
-things: `openPost`, `back`, `loadMore`, `showOriginal`, `refresh`.
+`loading` and `unreadCount`. Also:
+
+- `picturesHidden`: draw attachments without images (pass it to `body()`
+  from `shared/parts.ts`) and show `picturesBanner()` when `hasPictures()`.
+- `cursorId`: the conversation under the keyboard cursor. Mark its row with
+  `aria-current="true"` and a visible style; `MailTheme` scrolls it into view.
+
+`ViewActions` is how the theme asks for things: `openPost`, `back`,
+`loadMore`, `showOriginal`, `refresh`, `showPictures`. The decoy inbox (Esc)
+needs nothing from a theme: it arrives as an ordinary `ViewModel`.
 
 ## Start from `MailTheme`
 

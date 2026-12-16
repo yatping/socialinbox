@@ -152,7 +152,7 @@ export class OutlookStyleTheme extends MailTheme {
       'div',
       { role: 'list' },
       h('div', { class: 'day' }, 'Today'),
-      vm.inbox.map((r) => this.item(r, r.post.conversationId === selected)),
+      vm.inbox.map((r) => this.item(r, r.post.conversationId === selected, r.post.conversationId === vm.cursorId)),
       h(
         'div',
         { class: 'more-row' },
@@ -166,12 +166,13 @@ export class OutlookStyleTheme extends MailTheme {
     return this.renderInbox(vm);
   }
 
-  private item({ post, count, unread }: InboxRow, selected: boolean): HTMLElement {
+  private item({ post, count, unread }: InboxRow, selected: boolean, cursor: boolean): HTMLElement {
     return h(
       'div',
       {
-        class: `item${unread ? ' unread' : ''}${selected ? ' selected' : ''}`,
+        class: `item${unread ? ' unread' : ''}${selected ? ' selected' : ''}${cursor ? ' cursor' : ''}`,
         role: 'listitem',
+        'aria-current': cursor ? 'true' : undefined,
         tabindex: 0,
         on: {
           click: () => this.actions.openPost(post),

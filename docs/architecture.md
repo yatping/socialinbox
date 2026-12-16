@@ -59,6 +59,15 @@ the site's back/forward navigation.
 `src/sources/captures.ts` lists capture specs, `src/themes/index.ts` lists
 themes. The popup builds its menus from them.
 
+## Keyboard
+
+The controller listens for keys on `window` in the capture phase, before the
+site does. It owns the keyboard cursor (`ViewModel.cursorId`, a conversation
+id); themes mark that row with `aria-current="true"` and `MailTheme` scrolls
+it into view when it moves. While the overlay is up, keys aimed at the hidden
+page never reach the site's own handlers, so a stray key cannot like or reply
+to a post underneath.
+
 ## Decoy inbox
 
 <kbd>Esc</kbd> makes the controller build its `ViewModel` from

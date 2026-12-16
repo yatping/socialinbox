@@ -36,6 +36,13 @@ function setup() {
 const bossKey = () =>
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', altKey: true, shiftKey: true, bubbles: true }));
 
+const press = (key: string) => {
+  const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  document.body.dispatchEvent(e);
+  return e;
+};
+const cursorText = (root: ShadowRoot) => root.querySelector('[aria-current="true"]')?.textContent ?? '';
+
 const escKey = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
 
 describe('Controller', () => {
@@ -139,6 +146,60 @@ describe('Controller', () => {
     const { shadow } = setup();
     await frame();
     expect(shadow()!.textContent).toContain('IT Service Desk');
+  });
+
+  it('moves through the inbox with j/k and arrows, opens with Enter and goes back with u', async () => {
+    const { store, shadow, adapter } = setup();
+    store.add(
+      ['One', 'Two', 'Three'].map((text, i) => ({
+        post: makePost({ id: `${i}`, text, conversationId: `c${i}` }),
+        origin: 'timeline' as const,
+      })),
+    );
+    await frame();
+    press('j');
+    expect(cursorText(shadow()!)).toContain('One');
+    press('ArrowDown');
+    press('j');
+    press('j'); // stays on the last row
+    expect(cursorText(shadow()!)).toContain('Three');
+    expect(adapter.loadMore).toHaveBeenCalled();
+    press('k');
+    expect(cursorText(shadow()!)).toContain('Two');
+    press('Enter');
+    expect(adapter.openThread).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }));
+    expect(document.title).toBe('Two - Mail');
+    press('j'); // in a conversation, j opens the next one
+    expect(document.title).toBe('Three - Mail');
+    press('u');
+    expect(shadow()!.querySelectorAll('[role="listitem"]')).toHaveLength(3);
+  });
+
+  it('Space shows and hides the pictures of the open conversation', async () => {
+    const { store, shadow } = setup();
+    const media = [{ type: 'image' as const, url: 'https://img/p.jpg' }];
+    store.add([{ post: makePost({ id: '1', media }), origin: 'timeline' }]);
+    await frame();
+    press('j');
+    press('o');
+    const img = () => shadow()!.querySelector('img[src="https://img/p.jpg"]');
+    expect(img()).toBeNull();
+    expect(press(' ').defaultPrevented).toBe(true);
+    expect(img()).not.toBeNull();
+    press(' ');
+    expect(img()).toBeNull();
+  });
+
+  it("keeps the hidden site's own shortcuts from firing", async () => {
+    const { store } = setup();
+    store.add([{ post: makePost({ id: '1' }), origin: 'timeline' }]);
+    await frame();
+    const site = vi.fn();
+    document.addEventListener('keydown', site);
+    press('l');
+    press('j');
+    expect(site).not.toHaveBeenCalled();
+    document.removeEventListener('keydown', site);
   });
 
   it('turns off when disabled in settings', async () => {

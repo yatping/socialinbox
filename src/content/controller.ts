@@ -29,6 +29,8 @@ export class Controller {
   private revealed = new Set<string>();
   /** The decoy inbox (Esc), when it is showing. */
   private decoy?: Decoy;
+  /** Conversation id under the keyboard cursor. */
+  private cursor?: string;
   private frame = 0;
   private disguise: TabDisguise;
   private gotData = false;
@@ -170,6 +172,7 @@ export class Controller {
       unreadCount: inbox.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
       picturesHidden: !this.settings.showPictures && !(root && this.revealed.has(root.conversationId)),
+      cursorId: this.cursor,
     };
   }
 
@@ -190,12 +193,14 @@ export class Controller {
       unreadCount: inbox.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
       picturesHidden: true,
+      cursorId: this.cursor,
     };
   }
 
   /** Swap the feed for made-up work mail, or back. */
   private toggleDecoy(): void {
     this.decoy = this.decoy ? undefined : newDecoy();
+    this.cursor = undefined;
     saveFlag(DECOY_KEY, !!this.decoy);
     this.render();
   }
@@ -222,6 +227,7 @@ export class Controller {
 
   private actions: ViewActions = {
     openPost: (post: Post) => {
+      this.cursor = post.conversationId;
       if (this.decoy) {
         this.decoy.openId = post.id;
         this.decoy.read.add(post.id);
@@ -258,7 +264,7 @@ export class Controller {
     },
     showPictures: () => {
       const root = this.threadPostId ? this.store.get(this.threadPostId) : undefined;
-      if (!root) return;
+      if (!root || this.decoy) return;
       this.revealed.add(root.conversationId);
       this.render();
     },
@@ -279,8 +285,81 @@ export class Controller {
       e.preventDefault();
       e.stopPropagation();
       this.toggleDecoy();
+    } else if (this.theme) {
+      const inOverlay = e.target === this.host;
+      if (this.navigate(e, inOverlay)) {
+        e.preventDefault();
+        e.stopPropagation();
+      } else if (!inOverlay) {
+        // The real page is hidden underneath: keep its shortcuts (like, reply) from firing.
+        e.stopPropagation();
+      }
     }
   };
+
+  /** Gmail-like keyboard navigation. Returns true when the key was used. */
+  private navigate(e: KeyboardEvent, inOverlay: boolean): boolean {
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    const target = inOverlay ? (e.composedPath()[0] as Element | undefined) : undefined;
+    if (target && isEditable(target)) return false;
+    // A focused row or button handles its own Enter and Space.
+    const ownKeys = !!target?.closest?.('a, button, [tabindex]');
+    const vm = this.viewModel();
+    const thread = vm.view === 'thread';
+    switch (e.key) {
+      case 'j':
+        return this.step(vm, 1);
+      case 'k':
+        return this.step(vm, -1);
+      case 'ArrowDown':
+        return !thread && this.step(vm, 1);
+      case 'ArrowUp':
+        return !thread && this.step(vm, -1);
+      case 'Enter':
+      case 'o': {
+        if (thread || (ownKeys && e.key === 'Enter')) return false;
+        const row = vm.inbox.find((r) => r.post.conversationId === this.cursor);
+        if (row) this.actions.openPost(row.post);
+        return !!row;
+      }
+      case 'u':
+        if (!thread) return false;
+        this.actions.back();
+        return true;
+      case ' ':
+        return thread && !ownKeys && this.togglePictures(vm);
+      default:
+        return false;
+    }
+  }
+
+  /** Move the cursor; in a thread, open the next or previous conversation. */
+  private step(vm: ViewModel, delta: 1 | -1): boolean {
+    const rows = vm.inbox;
+    if (!rows.length) return false;
+    const at = rows.findIndex((r) => r.post.conversationId === this.cursor);
+    const next = at === -1 ? 0 : Math.min(rows.length - 1, Math.max(0, at + delta));
+    const row = rows[next]!;
+    if (vm.view === 'thread') {
+      if (next !== at) this.actions.openPost(row.post);
+    } else {
+      this.cursor = row.post.conversationId;
+      this.render();
+    }
+    if (rows.length - next <= 5) this.actions.loadMore();
+    return true;
+  }
+
+  /** Space in a conversation: show its pictures, or hide them again. */
+  private togglePictures(vm: ViewModel): boolean {
+    const root = vm.threadRoot;
+    if (!root || this.decoy || this.settings.showPictures) return false;
+    if (![root, ...vm.thread].some((p) => p.media.length || p.quoted?.media.length)) return false;
+    if (this.revealed.has(root.conversationId)) this.revealed.delete(root.conversationId);
+    else this.revealed.add(root.conversationId);
+    this.render();
+    return true;
+  }
 
   /** Follow the site when the user uses the browser's back/forward buttons. */
   private onPopState = () => {
@@ -349,6 +428,15 @@ function saveRead(read: Set<string>): void {
 /** Alt+Shift+M (Option+Shift+M on macOS). */
 export function isBossKey(e: KeyboardEvent): boolean {
   return e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyM';
+}
+
+function isEditable(el: Element): boolean {
+  return (
+    el instanceof HTMLInputElement ||
+    el instanceof HTMLTextAreaElement ||
+    el instanceof HTMLSelectElement ||
+    (el instanceof HTMLElement && el.isContentEditable)
+  );
 }
 
 /** Esc with no modifiers: the decoy inbox. */

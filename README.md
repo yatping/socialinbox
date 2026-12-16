@@ -102,6 +102,12 @@ usual. The page opens as an inbox.
   again to go back to the inbox.
 - Press <kbd>Esc</kbd> to show made-up work mail instead of your feed, and
   again to bring the feed back. It stays up if the page reloads.
+- Keyboard: <kbd>j</kbd>/<kbd>k</kbd> (or <kbd>↓</kbd>/<kbd>↑</kbd>) move
+  between conversations, <kbd>Enter</kbd> or <kbd>o</kbd> opens one,
+  <kbd>u</kbd> goes back to the inbox and <kbd>Space</kbd> shows or hides a
+  conversation's pictures. Inside a conversation, <kbd>j</kbd>/<kbd>k</kbd>
+  open the next or previous one. The site's own shortcuts are off while the
+  inbox is showing.
 - **Reply**, **Forward** and the open-in-new icon switch to the real site, so
   you can act on the post there.
 - Click the toolbar icon to pick a theme for each site or turn SocialInbox off.

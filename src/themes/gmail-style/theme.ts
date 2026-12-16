@@ -133,7 +133,7 @@ export class GmailStyleTheme extends MailTheme {
       h(
         'div',
         { class: 'rows', role: 'list' },
-        vm.inbox.map((r) => this.row(r)),
+        vm.inbox.map((r) => this.row(r, r.post.conversationId === vm.cursorId)),
       ),
       h(
         'div',
@@ -143,13 +143,14 @@ export class GmailStyleTheme extends MailTheme {
     );
   }
 
-  private row({ post, count, unread }: InboxRow): HTMLElement {
+  private row({ post, count, unread }: InboxRow, cursor: boolean): HTMLElement {
     const sender = post.repostedBy ? `${post.repostedBy.name}, ${post.author.name}` : post.author.name;
     return h(
       'div',
       {
-        class: `row${unread ? ' unread' : ''}`,
+        class: `row${unread ? ' unread' : ''}${cursor ? ' cursor' : ''}`,
         role: 'listitem',
+        'aria-current': cursor ? 'true' : undefined,
         tabindex: 0,
         on: {
           click: () => this.actions.openPost(post),
