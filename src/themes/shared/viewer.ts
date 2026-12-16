@@ -1,5 +1,6 @@
 // Full-size picture viewer shared by every mail theme. The controller owns
 // which picture is open (ViewModel.viewer); this only draws it.
+import { t } from '../../core/i18n';
 import type { ViewActions, ViewModel } from '../../core/theme';
 import { h, icon } from './dom';
 import { ICONS } from './icons';
@@ -28,7 +29,7 @@ export class PictureViewer {
       class: 'viewer',
       role: 'dialog',
       'aria-modal': 'true',
-      'aria-label': 'Picture',
+      'aria-label': t('Picture'),
       hidden: true,
     });
     // A click on the dark backdrop, not on the picture or a button, closes it.
@@ -69,17 +70,17 @@ export class PictureViewer {
       h(
         'div',
         { class: 'viewer-bar' },
-        h('span', null, `${viewer.index + 1} of ${viewer.media.length}`),
+        h('span', null, t('{i} of {n}', { i: viewer.index + 1, n: viewer.media.length })),
         m.alt ? h('span', { class: 'viewer-alt' }, m.alt) : null,
-        m.type === 'video' ? h('span', { class: 'viewer-alt' }, 'Video: open the original to play it') : null,
+        m.type === 'video' ? h('span', { class: 'viewer-alt' }, t('Video: open the original to play it')) : null,
         h('span', { class: 'spacer' }),
         h(
           'button',
           {
             class: 'viewer-btn',
             type: 'button',
-            title: 'Close',
-            'aria-label': 'Close',
+            title: t('Close'),
+            'aria-label': t('Close'),
             on: { click: () => this.actions.viewPicture(undefined) },
           },
           icon(ICONS.close),
@@ -88,9 +89,9 @@ export class PictureViewer {
       h(
         'div',
         { class: 'viewer-stage' },
-        nav(ICONS.chevronLeft, 'Previous', viewer.index - 1),
+        nav(ICONS.chevronLeft, t('Previous'), viewer.index - 1),
         h('div', { class: 'viewer-frame' }, h('img', { src: m.url, alt: m.alt ?? '', referrerpolicy: 'no-referrer' })),
-        nav(ICONS.chevronRight, 'Next', viewer.index + 1),
+        nav(ICONS.chevronRight, t('Next'), viewer.index + 1),
       ),
     );
     this.el.hidden = false;

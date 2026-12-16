@@ -4,6 +4,7 @@
 //   thread=<postId>   open a conversation, e.g. p0
 //   now=<ISO time>    pin the clock, and lang=<BCP 47> the locale, for stable screenshots
 //   sample=zh         Traditional Chinese sample posts
+//   ui=zh-TW|en       interface language (default: follow the browser)
 //   pictures=show     show attached pictures without asking
 //   decoy=1           start in the decoy inbox
 //   logo=demo         a made-up company logo, as if the user had uploaded one
@@ -42,6 +43,7 @@ const controller = new Controller(adapter, store, {
   enabled: true,
   themes: { preview: themeId },
   showPictures: params.get('pictures') === 'show',
+  language: params.get('ui') === 'zh-TW' ? 'zh-TW' : params.get('ui') === 'en' ? 'en' : 'auto',
 });
 store.add(samplePosts(Date.now(), params.get('sample') === 'zh' ? 'zh' : 'en'));
 const logo = params.get('logo') === 'demo' ? demoLogo() : undefined;

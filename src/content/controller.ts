@@ -1,6 +1,7 @@
 import type { SourceAdapter } from '../core/adapter';
 import { DEFAULT_BRANDING, EXTERNAL_TAG, type Branding } from '../core/branding';
 import { DECOY_UNREAD, decoyPosts } from '../core/decoy';
+import { useLangSetting } from '../core/i18n';
 import type { Media, Post } from '../core/model';
 import { matches } from '../core/search';
 import { themeFor, type Settings } from '../core/settings';
@@ -21,7 +22,8 @@ export class Controller {
   private host?: HTMLElement;
   private shadow?: ShadowRoot;
   private theme?: Theme;
-  private themeId?: string;
+  /** Theme id plus language: a new language rebuilds the theme, since its frame is built once. */
+  private themeKey?: string;
   private visible = true;
   private view: ViewModel['view'] = 'inbox';
   private threadPostId?: string;
@@ -101,11 +103,12 @@ export class Controller {
     }
     const wanted = themeFor(this.settings, this.adapter.id);
     const id = themes[wanted] ? wanted : Object.keys(themes)[0]!;
-    if (this.theme && this.themeId === id) return;
+    const key = `${id}:${useLangSetting(this.settings.language, navigator.languages ?? [navigator.language])}`;
+    if (this.theme && this.themeKey === key) return;
     this.theme?.unmount();
     this.ensureHost();
     this.theme = themes[id]!.create();
-    this.themeId = id;
+    this.themeKey = key;
     this.query = '';
     this.theme.mount(this.shadow!, this.actions);
     this.render();
@@ -134,7 +137,7 @@ export class Controller {
   private teardown(): void {
     this.theme?.unmount();
     this.theme = undefined;
-    this.themeId = undefined;
+    this.themeKey = undefined;
     this.keeper.disconnect();
     this.host?.remove();
     document.documentElement.style.removeProperty('scrollbar-width');

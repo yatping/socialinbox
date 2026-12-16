@@ -1,3 +1,4 @@
+import { msg, t, tn } from '../../core/i18n';
 import { compactNumber, longDate, shortDate, snippetOf, subjectOf } from '../../core/email';
 import type { Post } from '../../core/model';
 import type { InboxRow, ViewModel } from '../../core/theme';
@@ -12,24 +13,24 @@ const FAVICON = svgFavicon(
 );
 
 const FOLDERS: [string, string][] = [
-  ['Inbox', ICONS.inbox],
-  ['Starred', ICONS.star],
-  ['Snoozed', ICONS.clock],
-  ['Sent', ICONS.send],
-  ['Drafts', ICONS.draft],
-  ['More', ICONS.chevronDown],
+  [msg('Inbox'), ICONS.inbox],
+  [msg('Starred'), ICONS.star],
+  [msg('Snoozed'), ICONS.clock],
+  [msg('Sent'), ICONS.send],
+  [msg('Drafts'), ICONS.draft],
+  [msg('More'), ICONS.chevronDown],
 ];
 
 /** A clean, Material-flavoured webmail look. No third-party logos or names. */
 export class GmailStyleTheme extends MailTheme {
   id = 'gmail-style';
-  name = 'Gmail-style';
+  name = msg('Gmail-style');
   favicon = FAVICON;
   protected styles = styles;
   private inboxCount!: HTMLElement;
   private account = new AccountSlot('me', 'M', 1);
   private subjectPrefix = '';
-  private logo = new LogoSlot('logo', () => [icon(ICONS.mail, 'logo-icon'), h('span', null, 'Mail')]);
+  private logo = new LogoSlot('logo', () => [icon(ICONS.mail, 'logo-icon'), h('span', null, t('Mail'))]);
 
   protected buildShell() {
     this.inboxCount = h('span', { class: 'count' });
@@ -48,15 +49,15 @@ export class GmailStyleTheme extends MailTheme {
       h(
         'header',
         { class: 'topbar' },
-        h('div', { class: 'brand' }, iconBtn(ICONS.menu, 'Main menu'), this.logo.el),
+        h('div', { class: 'brand' }, iconBtn(ICONS.menu, t('Main menu')), this.logo.el),
         h(
           'label',
           { class: 'search', role: 'search' },
           icon(ICONS.search),
           h('input', {
             type: 'text',
-            placeholder: 'Search mail',
-            'aria-label': 'Search mail',
+            placeholder: t('Search mail'),
+            'aria-label': t('Search mail'),
             on: { input: (e) => this.actions.search((e.target as HTMLInputElement).value) },
           }),
           icon(ICONS.tune),
@@ -64,9 +65,9 @@ export class GmailStyleTheme extends MailTheme {
         h(
           'div',
           { class: 'top-actions' },
-          iconBtn(ICONS.help, 'Support'),
-          iconBtn(ICONS.settings, 'Settings'),
-          iconBtn(ICONS.apps, 'Apps'),
+          iconBtn(ICONS.help, t('Support')),
+          iconBtn(ICONS.settings, t('Settings')),
+          iconBtn(ICONS.apps, t('Apps')),
           this.account.el,
         ),
       ),
@@ -76,7 +77,7 @@ export class GmailStyleTheme extends MailTheme {
         h(
           'nav',
           { class: 'sidebar' },
-          h('button', { class: 'compose' }, icon(ICONS.pencil), 'Compose'),
+          h('button', { class: 'compose' }, icon(ICONS.pencil), t('Compose')),
           FOLDERS.map(([name, path], i) =>
             h(
               'a',
@@ -85,13 +86,13 @@ export class GmailStyleTheme extends MailTheme {
                 on: i === 0 ? { click: () => this.actions.back() } : undefined,
               },
               icon(path),
-              h('span', { class: 'folder-name' }, name),
+              h('span', { class: 'folder-name' }, t(name)),
               i === 0 ? this.inboxCount : null,
             ),
           ),
-          h('div', { class: 'labels-head' }, 'Labels'),
-          ['Work', 'Personal'].map((l) =>
-            h('a', { class: 'folder' }, icon(ICONS.label), h('span', { class: 'folder-name' }, l)),
+          h('div', { class: 'labels-head' }, t('Labels')),
+          [msg('Work'), msg('Personal')].map((l) =>
+            h('a', { class: 'folder' }, icon(ICONS.label), h('span', { class: 'folder-name' }, t(l))),
           ),
         ),
         scroller,
@@ -114,26 +115,27 @@ export class GmailStyleTheme extends MailTheme {
       h('span', { class: 'checkbox' }),
       h(
         'button',
-        { class: 'icon-btn', title: 'Refresh', on: { click: () => this.actions.refresh() } },
+        { class: 'icon-btn', title: t('Refresh'), on: { click: () => this.actions.refresh() } },
         icon(ICONS.refresh),
       ),
-      h('button', { class: 'icon-btn', title: 'More' }, icon(ICONS.more)),
+      h('button', { class: 'icon-btn', title: t('More') }, icon(ICONS.more)),
       h('span', { class: 'spacer' }),
-      h('span', { class: 'range' }, vm.inbox.length ? `1–${vm.inbox.length} of many` : ''),
+      h('span', { class: 'range' }, vm.inbox.length ? t('1–{n} of many', { n: vm.inbox.length }) : ''),
     );
     const tabs = h(
       'div',
       { class: 'tabs' },
       [
-        ['Primary', ICONS.inbox],
-        ['Promotions', ICONS.label],
-        ['Social', ICONS.people],
-        ['Updates', ICONS.flag],
-      ].map(([name, path], i) => h('div', { class: `tab${i === 0 ? ' active' : ''}` }, icon(path!), name!)),
+        [msg('Primary'), ICONS.inbox],
+        [msg('Promotions'), ICONS.label],
+        [msg('Social'), ICONS.people],
+        [msg('Updates'), ICONS.flag],
+      ].map(([name, path], i) => h('div', { class: `tab${i === 0 ? ' active' : ''}` }, icon(path!), t(name!))),
     );
-    if (vm.loading && !vm.inbox.length) return h('div', null, toolbar, tabs, h('div', { class: 'empty' }, 'Loading…'));
+    if (vm.loading && !vm.inbox.length)
+      return h('div', null, toolbar, tabs, h('div', { class: 'empty' }, t('Loading…')));
     if (!vm.inbox.length) {
-      const empty = vm.query ? 'No messages matched your search.' : 'Your Primary tab is empty.';
+      const empty = vm.query ? t('No messages matched your search.') : t('Your Primary tab is empty.');
       return h('div', null, toolbar, tabs, h('div', { class: 'empty' }, empty));
     }
     return h(
@@ -149,7 +151,7 @@ export class GmailStyleTheme extends MailTheme {
       h(
         'div',
         { class: 'more-row' },
-        h('button', { class: 'text-btn', on: { click: () => this.actions.loadMore() } }, 'Load older messages'),
+        h('button', { class: 'text-btn', on: { click: () => this.actions.loadMore() } }, t('Load older messages')),
       ),
     );
   }
@@ -184,7 +186,7 @@ export class GmailStyleTheme extends MailTheme {
                 'span',
                 { class: 'chip' },
                 icon(ICONS.image, 'icon small'),
-                `${post.media.length} attachment${post.media.length > 1 ? 's' : ''}`,
+                tn(post.media.length, '{n} attachment', '{n} attachments'),
               ),
             )
           : null,
@@ -200,10 +202,10 @@ export class GmailStyleTheme extends MailTheme {
     if (!posts.length && vm.loading) {
       const back = h(
         'button',
-        { class: 'icon-btn', title: 'Back to Inbox', on: { click: () => this.actions.back() } },
+        { class: 'icon-btn', title: t('Back to Inbox'), on: { click: () => this.actions.back() } },
         icon(ICONS.back),
       );
-      return h('div', null, h('div', { class: 'toolbar' }, back), h('div', { class: 'empty' }, 'Loading…'));
+      return h('div', null, h('div', { class: 'toolbar' }, back), h('div', { class: 'empty' }, t('Loading…')));
     }
     return h(
       'div',
@@ -213,16 +215,16 @@ export class GmailStyleTheme extends MailTheme {
         { class: 'toolbar' },
         h(
           'button',
-          { class: 'icon-btn', title: 'Back to Inbox', on: { click: () => this.actions.back() } },
+          { class: 'icon-btn', title: t('Back to Inbox'), on: { click: () => this.actions.back() } },
           icon(ICONS.back),
         ),
-        h('button', { class: 'icon-btn', title: 'Archive' }, icon(ICONS.archive)),
-        h('button', { class: 'icon-btn', title: 'Delete' }, icon(ICONS.trash)),
-        h('button', { class: 'icon-btn', title: 'Snooze' }, icon(ICONS.clock)),
+        h('button', { class: 'icon-btn', title: t('Archive') }, icon(ICONS.archive)),
+        h('button', { class: 'icon-btn', title: t('Delete') }, icon(ICONS.trash)),
+        h('button', { class: 'icon-btn', title: t('Snooze') }, icon(ICONS.clock)),
         h('span', { class: 'spacer' }),
         h(
           'button',
-          { class: 'icon-btn', title: 'Open original', on: { click: () => this.actions.showOriginal(root) } },
+          { class: 'icon-btn', title: t('Open original'), on: { click: () => this.actions.showOriginal(root) } },
           icon(ICONS.open),
         ),
       ),
@@ -233,7 +235,7 @@ export class GmailStyleTheme extends MailTheme {
           'h2',
           { class: 'thread-subject' },
           root ? vm.subjectPrefix + subjectOf(root) : '',
-          h('span', { class: 'tag' }, 'Inbox'),
+          h('span', { class: 'tag' }, t('Inbox')),
         ),
         vm.picturesHidden && hasPictures(posts) ? picturesBanner('pics', () => this.actions.showPictures()) : null,
         posts.map((p) => this.message(p, vm.picturesHidden)),
@@ -244,13 +246,13 @@ export class GmailStyleTheme extends MailTheme {
             'button',
             { class: 'pill', on: { click: () => this.actions.showOriginal(root) } },
             icon(ICONS.reply),
-            'Reply',
+            t('Reply'),
           ),
           h(
             'button',
             { class: 'pill', on: { click: () => this.actions.showOriginal(root) } },
             icon(ICONS.forward),
-            'Forward',
+            t('Forward'),
           ),
         ),
       ),
@@ -279,7 +281,7 @@ export class GmailStyleTheme extends MailTheme {
         h(
           'div',
           { class: 'to' },
-          p.repostedBy ? `via ${p.repostedBy.name}` : 'to me',
+          p.repostedBy ? t('via {name}', { name: p.repostedBy.name }) : t('to me'),
           icon(ICONS.chevronDown, 'icon small'),
         ),
         body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures, (m) =>

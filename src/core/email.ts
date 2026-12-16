@@ -1,4 +1,5 @@
 // How a post is presented as an email. Shared by every theme so they agree.
+import { dateLocale, t, tn } from './i18n';
 import type { Metrics, Post } from './model';
 
 const SUBJECT_MAX = 90;
@@ -16,7 +17,12 @@ export function snippetOf(post: Post): string {
 function split(post: Post): { subject: string; rest: string } {
   const text = cleanText(post.text);
   if (!text) {
-    return { subject: post.media.length ? `${mediaLabel(post)} from ${post.author.name}` : '(no subject)', rest: '' };
+    return {
+      subject: post.media.length
+        ? t('{kind} from {name}', { kind: mediaLabel(post), name: post.author.name })
+        : t('(no subject)'),
+      rest: '',
+    };
   }
   const nl = text.indexOf('\n');
   const first = (nl === -1 ? text : text.slice(0, nl)).trim();
@@ -37,17 +43,17 @@ function split(post: Post): { subject: string; rest: string } {
 export function shortDate(ts: number, now: number = Date.now()): string {
   const d = new Date(ts);
   const n = new Date(now);
-  if (sameDay(d, n)) return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  if (sameDay(d, n)) return d.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' });
   if (d.getFullYear() === n.getFullYear()) {
-    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    return d.toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
   }
-  return d.toLocaleDateString(undefined, { year: '2-digit', month: 'numeric', day: 'numeric' });
+  return d.toLocaleDateString(dateLocale(), { year: '2-digit', month: 'numeric', day: 'numeric' });
 }
 
 /** Full timestamp for the message header, e.g. "Tue, Dec 9, 2026, 3:04 PM (2 hours ago)". */
 export function longDate(ts: number, now: number = Date.now()): string {
   const d = new Date(ts);
-  const abs = d.toLocaleString(undefined, {
+  const abs = d.toLocaleString(dateLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -60,22 +66,19 @@ export function longDate(ts: number, now: number = Date.now()): string {
 
 export function relative(ts: number, now: number = Date.now()): string {
   const s = Math.max(0, Math.round((now - ts) / 1000));
-  if (s < 60) return 'just now';
-  const units: [number, string][] = [
-    [60 * 60 * 24 * 365, 'year'],
-    [60 * 60 * 24 * 30, 'month'],
-    [60 * 60 * 24 * 7, 'week'],
-    [60 * 60 * 24, 'day'],
-    [60 * 60, 'hour'],
-    [60, 'minute'],
+  if (s < 60) return t('just now');
+  const units: [number, string, string][] = [
+    [60 * 60 * 24 * 365, '{n} year ago', '{n} years ago'],
+    [60 * 60 * 24 * 30, '{n} month ago', '{n} months ago'],
+    [60 * 60 * 24 * 7, '{n} week ago', '{n} weeks ago'],
+    [60 * 60 * 24, '{n} day ago', '{n} days ago'],
+    [60 * 60, '{n} hour ago', '{n} hours ago'],
+    [60, '{n} minute ago', '{n} minutes ago'],
   ];
-  for (const [size, name] of units) {
-    if (s >= size) {
-      const v = Math.floor(s / size);
-      return `${v} ${name}${v === 1 ? '' : 's'} ago`;
-    }
+  for (const [size, one, many] of units) {
+    if (s >= size) return tn(Math.floor(s / size), one, many);
   }
-  return 'just now';
+  return t('just now');
 }
 
 /** "@handle" style address shown next to the sender name. */
@@ -104,24 +107,24 @@ export function colorFor(key: string): string {
 export function statsOf(m: Metrics): string {
   const parts: string[] = [];
   const add = (n: number | undefined, one: string, many: string) => {
-    if (n) parts.push(`${compactNumber(n)} ${n === 1 ? one : many}`);
+    if (n) parts.push(t(n === 1 ? one : many, { n: compactNumber(n) }));
   };
-  add(m.likes, 'like', 'likes');
-  add(m.reposts, 'repost', 'reposts');
-  add(m.replies, 'reply', 'replies');
-  add(m.views, 'view', 'views');
+  add(m.likes, '{n} like', '{n} likes');
+  add(m.reposts, '{n} repost', '{n} reposts');
+  add(m.replies, '{n} reply', '{n} replies');
+  add(m.views, '{n} view', '{n} views');
   return parts.join(' · ');
 }
 
 export function compactNumber(n: number | undefined): string {
   if (n === undefined) return '';
-  return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  return new Intl.NumberFormat(dateLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 }
 
 function mediaLabel(post: Post): string {
   const kinds = new Set(post.media.map((m) => m.type));
-  if (kinds.has('video')) return 'Video';
-  return post.media.length > 1 ? 'Photos' : 'Photo';
+  if (kinds.has('video')) return t('Video');
+  return post.media.length > 1 ? t('Photos') : t('Photo');
 }
 
 function cleanText(text: string): string {

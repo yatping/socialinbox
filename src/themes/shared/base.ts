@@ -1,3 +1,4 @@
+import { t } from '../../core/i18n';
 import { subjectOf } from '../../core/email';
 import type { Theme, ViewActions, ViewModel } from '../../core/theme';
 import { PictureViewer, VIEWER_STYLES } from './viewer';
@@ -46,9 +47,8 @@ export abstract class MailTheme implements Theme {
   };
 
   documentTitle(vm: ViewModel): string {
-    const n = vm.unreadCount ? ` (${vm.unreadCount})` : '';
-    if (vm.view === 'thread' && vm.threadRoot) return `${subjectOf(vm.threadRoot)} - Mail`;
-    return `Inbox${n} - Mail`;
+    if (vm.view === 'thread' && vm.threadRoot) return t('{subject} - Mail', { subject: subjectOf(vm.threadRoot) });
+    return vm.unreadCount ? t('Inbox ({n}) - Mail', { n: vm.unreadCount }) : t('Inbox - Mail');
   }
 
   mount(root: ShadowRoot, actions: ViewActions): void {

@@ -69,6 +69,20 @@ mounted (or found the disguise turned off), and always on failure. The cover
 holds no content, and nothing about the user is written to the site's own
 storage to decide it.
 
+## Interface language
+
+`src/core/i18n.ts` holds the interface text: `t('English text')` returns the
+Traditional Chinese from `ZH_TW` when that language is on, `tn()` picks an
+English plural first, and `msg()` marks text defined in constants. The
+`language` setting is `auto` (Chinese when the browser's first language is
+any Chinese), `en` or `zh-TW`. The controller applies it before mounting a
+theme and rebuilds the theme when it changes, since a theme builds its frame
+once. Dates and numbers use the browser's locale on `auto`, or the chosen
+language's. Only our own words are translated: post text, names and the
+decoy mail stay as they are. `test/i18n.test.ts` scans `src/` for every
+`t()`, `tn()` and `msg()` string and fails when one has no translation, a
+translation has different placeholders, or a translation is unused.
+
 ## Keyboard
 
 The controller listens for keys on `window` in the capture phase, before the

@@ -43,6 +43,13 @@ that role.
 `loadMore`, `showOriginal`, `refresh`, `showPictures`, `search`. The decoy inbox (Esc)
 needs nothing from a theme: it arrives as an ordinary `ViewModel`.
 
+## Interface text
+
+Wrap every word your theme shows in `t()` from `src/core/i18n.ts` (use
+`msg()` for labels kept in constants and `t(label)` where they are drawn), and
+add the Traditional Chinese to `ZH_TW`. Never pass post content through
+`t()`. `npm test` lists anything missing.
+
 ## Start from `MailTheme`
 
 `src/themes/shared/base.ts` does the plumbing: styles, the scroll container,

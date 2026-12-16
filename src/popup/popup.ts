@@ -1,4 +1,5 @@
 import { loadBranding, onBrandingChanged, saveBranding, TEXT_MAX, type Branding } from '../core/branding';
+import { LANG_SETTINGS, t, useLangSetting, type LangSetting } from '../core/i18n';
 import { loadSettings, saveSettings, themeFor, type Settings } from '../core/settings';
 import { sources } from '../sources';
 import { themes } from '../themes';
@@ -25,6 +26,8 @@ async function main() {
   });
 
   function render(): void {
+    const lang = useLangSetting(settings.language, navigator.languages ?? [navigator.language]);
+    document.documentElement.lang = lang;
     app.replaceChildren();
 
     const head = el('header', null, el('h1', null, 'SocialInbox'));
@@ -36,15 +39,15 @@ async function main() {
       await saveSettings({ enabled: settings.enabled });
       render();
     });
-    toggle.append(box, el('span', null, settings.enabled ? 'On' : 'Off'));
+    toggle.append(box, el('span', null, settings.enabled ? t('On') : t('Off')));
     head.append(toggle);
     app.append(head);
 
     const list = el('section', { class: settings.enabled ? '' : 'disabled' });
     for (const source of sources) {
       const select = el('select', { id: `theme-${source.id}` }) as HTMLSelectElement;
-      for (const [id, t] of Object.entries(themes)) {
-        const opt = el('option', { value: id }, t.name) as HTMLOptionElement;
+      for (const [id, theme] of Object.entries(themes)) {
+        const opt = el('option', { value: id }, t(theme.name)) as HTMLOptionElement;
         opt.selected = themeFor(settings, source.id) === id;
         select.append(opt);
       }
@@ -60,7 +63,20 @@ async function main() {
       settings = { ...settings, showPictures: pics.checked };
       await saveSettings({ showPictures: settings.showPictures });
     });
-    list.append(el('label', { class: 'check', for: 'show-pictures' }, pics, 'Show pictures without asking'));
+    list.append(el('label', { class: 'check', for: 'show-pictures' }, pics, t('Show pictures without asking')));
+    const language = el('select', { id: 'language' }) as HTMLSelectElement;
+    const names: Record<LangSetting, string> = { auto: t('Same as browser'), en: 'English', 'zh-TW': '繁體中文' };
+    for (const value of LANG_SETTINGS) {
+      const opt = el('option', { value }, names[value]) as HTMLOptionElement;
+      opt.selected = settings.language === value;
+      language.append(opt);
+    }
+    language.addEventListener('change', async () => {
+      settings = { ...settings, language: language.value as LangSetting };
+      await saveSettings({ language: settings.language });
+      render();
+    });
+    list.append(el('div', { class: 'row' }, el('label', { for: 'language' }, t('Language')), language));
     app.append(list);
     app.append(logoSection());
     app.append(disguiseSection());
@@ -69,23 +85,20 @@ async function main() {
       el(
         'p',
         { class: 'hint' },
-        'Press ',
-        el('kbd', null, 'Alt'),
-        '+',
-        el('kbd', null, 'Shift'),
-        '+',
-        el('kbd', null, 'M'),
-        ' on the site to switch between the inbox and the real page. ',
-        el('kbd', null, 'Esc'),
-        ' shows made-up work mail instead of your feed.',
+        ...fill(t('Press {keys} on the site to switch between the inbox and the real page.'), {
+          keys: [el('kbd', null, 'Alt'), '+', el('kbd', null, 'Shift'), '+', el('kbd', null, 'M')],
+        }),
+        // Chinese sentences are not separated by a space.
+        lang === 'zh-TW' ? '' : ' ',
+        ...fill(t('{key} shows made-up work mail instead of your feed.'), { key: [el('kbd', null, 'Esc')] }),
       ),
-      el('p', { class: 'hint small' }, 'Everything runs in your browser. Nothing is sent anywhere.'),
+      el('p', { class: 'hint small' }, t('Everything runs in your browser. Nothing is sent anywhere.')),
       el(
         'footer',
         null,
-        link(REPO, 'Source code'),
+        link(REPO, t('Source code')),
         ' · ',
-        link(`${REPO}/issues`, 'Report a problem'),
+        link(`${REPO}/issues`, t('Report a problem')),
         ' · ',
         link(`${REPO}/blob/main/LICENSE`, 'MIT'),
         el('span', { class: 'version' }, `v${chrome.runtime.getManifest().version}`),
@@ -95,14 +108,18 @@ async function main() {
 
   function logoSection(): HTMLElement {
     const preview = branding.logo
-      ? el('img', { class: 'logo-preview', src: branding.logo, alt: 'Your logo' })
-      : el('span', { class: 'logo-default' }, 'Default');
+      ? el('img', { class: 'logo-preview', src: branding.logo, alt: t('Your logo') })
+      : el('span', { class: 'logo-default' }, t('Default'));
     const section = el('section', { class: `logo${settings.enabled ? '' : ' disabled'}` });
-    const row = el('div', { class: 'row' }, el('span', null, 'Logo'), preview);
+    const row = el('div', { class: 'row' }, el('span', null, t('Logo')), preview);
     section.append(row);
 
     if (!isPage) {
-      const change = el('button', { type: 'button', class: 'link-button' }, branding.logo ? 'Change…' : 'Upload…');
+      const change = el(
+        'button',
+        { type: 'button', class: 'link-button' },
+        branding.logo ? t('Change…') : t('Upload…'),
+      );
       change.addEventListener('click', () => void chrome.runtime.openOptionsPage());
       row.append(change);
       return section;
@@ -121,14 +138,18 @@ async function main() {
         logoError = '';
         await saveBranding({ ...branding, logo, icon });
       } catch (err) {
-        logoError = err instanceof Error ? err.message : 'That image could not be used.';
+        logoError = err instanceof Error ? err.message : t('That image could not be used.');
         render();
       }
     });
-    const upload = el('label', { for: 'logo-file', class: 'button' }, branding.logo ? 'Change logo…' : 'Upload logo…');
+    const upload = el(
+      'label',
+      { for: 'logo-file', class: 'button' },
+      branding.logo ? t('Change logo…') : t('Upload logo…'),
+    );
     const actions = el('div', { class: 'logo-actions' }, input, upload);
     if (branding.logo) {
-      const remove = el('button', { type: 'button', class: 'link-button' }, 'Remove');
+      const remove = el('button', { type: 'button', class: 'link-button' }, t('Remove'));
       remove.addEventListener('click', () => void saveBranding({ ...branding, logo: undefined, icon: undefined }));
       actions.append(remove);
     }
@@ -137,12 +158,12 @@ async function main() {
     const asIcon = el('input', { type: 'checkbox', id: 'logo-as-icon' }) as HTMLInputElement;
     asIcon.checked = branding.logoAsIcon;
     asIcon.addEventListener('change', () => void saveBranding({ ...branding, logoAsIcon: asIcon.checked }));
-    section.append(el('label', { class: 'check', for: 'logo-as-icon' }, asIcon, 'Also use it as the tab icon'));
+    section.append(el('label', { class: 'check', for: 'logo-as-icon' }, asIcon, t('Also use it as the tab icon')));
     section.append(
       el(
         'p',
         { class: 'hint small' },
-        'Shown in place of the "Mail" mark. PNG, JPEG, SVG or WebP, up to 5 MB. It stays on this device.',
+        t('Shown in place of the "Mail" mark. PNG, JPEG, SVG or WebP, up to 5 MB. It stays on this device.'),
       ),
     );
     if (logoError) section.append(el('p', { class: 'error' }, logoError));
@@ -152,19 +173,19 @@ async function main() {
   function disguiseSection(): HTMLElement {
     const section = el('section', { class: `disguise${settings.enabled ? '' : ' disabled'}` });
     if (!isPage) {
-      const change = el('button', { type: 'button', class: 'link-button' }, 'Change…');
+      const change = el('button', { type: 'button', class: 'link-button' }, t('Change…'));
       change.addEventListener('click', () => void chrome.runtime.openOptionsPage());
-      const who = branding.accountName || branding.accountEmail || 'Default';
+      const who = branding.accountName || branding.accountEmail || t('Default');
       section.append(
-        el('div', { class: 'row' }, el('span', null, 'Account'), el('span', { class: 'logo-default' }, who), change),
+        el('div', { class: 'row' }, el('span', null, t('Account')), el('span', { class: 'logo-default' }, who), change),
       );
       return section;
     }
-    section.append(el('h2', null, 'Account and tab'));
+    section.append(el('h2', null, t('Account and tab')));
     const fields: [keyof Branding, string, string][] = [
-      ['accountName', 'Name', 'Shown as you, e.g. Alex Morgan'],
-      ['accountEmail', 'Email', 'e.g. alex@example.com'],
-      ['tabTitle', 'Tab title', 'Leave empty for the look’s own title'],
+      ['accountName', t('Name'), t('Shown as you, e.g. Alex Morgan')],
+      ['accountEmail', t('Email'), t('e.g. alex@example.com')],
+      ['tabTitle', t('Tab title'), t('Leave empty for the look’s own title')],
     ];
     for (const [key, label, placeholder] of fields) {
       const input = el('input', {
@@ -192,12 +213,19 @@ async function main() {
       branding = { ...branding, externalTag: tag.checked };
       void saveBranding(branding);
     });
-    section.append(el('label', { class: 'check', for: 'external-tag' }, tag, 'Add [External] to subjects'));
-    section.append(el('p', { class: 'hint small' }, 'Kept on this device only. Changes show in open tabs right away.'));
+    section.append(el('label', { class: 'check', for: 'external-tag' }, tag, t('Add [External] to subjects')));
+    section.append(
+      el('p', { class: 'hint small' }, t('Kept on this device only. Changes show in open tabs right away.')),
+    );
     return section;
   }
 
   render();
+}
+
+/** Text with {name} placeholders filled by nodes, e.g. keyboard keys. */
+function fill(text: string, parts: Record<string, (Node | string)[]>): (Node | string)[] {
+  return text.split(/(\{\w+\})/).flatMap((piece) => parts[piece.slice(1, -1)] ?? (piece ? [piece] : []));
 }
 
 function link(href: string, text: string): HTMLElement {

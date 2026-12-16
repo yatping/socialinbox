@@ -1,3 +1,4 @@
+import { msg, t } from '../../core/i18n';
 import { compactNumber, longDate, shortDate, snippetOf, subjectOf } from '../../core/email';
 import type { Post } from '../../core/model';
 import type { InboxRow, ViewModel } from '../../core/theme';
@@ -17,12 +18,12 @@ const FAVICON = svgFavicon(
  */
 export class OutlookStyleTheme extends MailTheme {
   id = 'outlook-style';
-  name = 'Outlook-style';
+  name = msg('Outlook-style');
   favicon = FAVICON;
   protected styles = styles;
   protected override splitView = true;
   private inboxCount!: HTMLElement;
-  private logo = new LogoSlot('app-name', () => [document.createTextNode('Mail')]);
+  private logo = new LogoSlot('app-name', () => [document.createTextNode(t('Mail'))]);
   private reading!: HTMLElement;
   private account = new AccountSlot('me', 'ME', 2);
   private mailbox = h('div', { class: 'mailbox' });
@@ -34,7 +35,7 @@ export class OutlookStyleTheme extends MailTheme {
   private shownHidden = true;
 
   override documentTitle(vm: ViewModel): string {
-    return `Mail - Inbox${vm.unreadCount ? ` (${vm.unreadCount})` : ''}`;
+    return vm.unreadCount ? t('Mail - Inbox ({n})', { n: vm.unreadCount }) : t('Mail - Inbox');
   }
 
   protected buildShell() {
@@ -64,7 +65,7 @@ export class OutlookStyleTheme extends MailTheme {
       h(
         'header',
         { class: 'topbar' },
-        h('div', { class: 'waffle' }, iconBtn(ICONS.apps, 'App launcher')),
+        h('div', { class: 'waffle' }, iconBtn(ICONS.apps, t('App launcher'))),
         this.logo.el,
         h(
           'label',
@@ -72,34 +73,34 @@ export class OutlookStyleTheme extends MailTheme {
           icon(ICONS.search),
           h('input', {
             type: 'text',
-            placeholder: 'Search',
-            'aria-label': 'Search',
+            placeholder: t('Search'),
+            'aria-label': t('Search'),
             on: { input: (e) => this.actions.search((e.target as HTMLInputElement).value) },
           }),
         ),
         h(
           'div',
           { class: 'top-actions' },
-          iconBtn(ICONS.calendar, 'My Day'),
-          iconBtn(ICONS.settings, 'Settings'),
-          iconBtn(ICONS.help, 'Help'),
+          iconBtn(ICONS.calendar, t('My Day')),
+          iconBtn(ICONS.settings, t('Settings')),
+          iconBtn(ICONS.help, t('Help')),
           this.account.el,
         ),
       ),
       h(
         'div',
         { class: 'ribbon' },
-        h('button', { class: 'new-mail' }, icon(ICONS.mail), 'New mail'),
+        h('button', { class: 'new-mail' }, icon(ICONS.mail), t('New mail')),
         h('span', { class: 'sep' }),
         [
-          [ICONS.trash, 'Delete'],
-          [ICONS.archive, 'Archive'],
-          [ICONS.flag, 'Report'],
-          [ICONS.filter, 'Sweep'],
-          [ICONS.forward, 'Move to'],
+          [ICONS.trash, t('Delete')],
+          [ICONS.archive, t('Archive')],
+          [ICONS.flag, t('Report')],
+          [ICONS.filter, t('Sweep')],
+          [ICONS.forward, t('Move to')],
         ].map(([p, label]) => h('button', { class: 'rib-btn' }, icon(p!), label!)),
         h('span', { class: 'sep' }),
-        h('button', { class: 'rib-btn', on: { click: () => this.actions.refresh() } }, icon(ICONS.refresh), 'Sync'),
+        h('button', { class: 'rib-btn', on: { click: () => this.actions.refresh() } }, icon(ICONS.refresh), t('Sync')),
       ),
       h(
         'div',
@@ -108,10 +109,10 @@ export class OutlookStyleTheme extends MailTheme {
           'nav',
           { class: 'rail' },
           [
-            [ICONS.mail, 'Mail', true],
-            [ICONS.calendar, 'Calendar', false],
-            [ICONS.people, 'People', false],
-            [ICONS.check, 'To Do', false],
+            [ICONS.mail, t('Mail'), true],
+            [ICONS.calendar, t('Calendar'), false],
+            [ICONS.people, t('People'), false],
+            [ICONS.check, t('To Do'), false],
           ].map(([p, label, on]) =>
             h('button', { class: `rail-btn${on ? ' on' : ''}`, title: label as string }, icon(p as string)),
           ),
@@ -120,15 +121,15 @@ export class OutlookStyleTheme extends MailTheme {
           'nav',
           { class: 'folders' },
           this.mailbox,
-          h('div', { class: 'group' }, icon(ICONS.chevronDown, 'icon small'), 'Favorites'),
-          folder('Inbox', ICONS.inbox, { active: true, count: this.inboxCount }),
-          folder('Sent Items', ICONS.send),
-          folder('Drafts', ICONS.draft),
-          h('div', { class: 'group' }, icon(ICONS.chevronDown, 'icon small'), 'Folders'),
-          folder('Archive', ICONS.archive),
-          folder('Deleted Items', ICONS.trash),
-          folder('Junk Email', ICONS.flag),
-          folder('Notes', ICONS.pencil),
+          h('div', { class: 'group' }, icon(ICONS.chevronDown, 'icon small'), t('Favorites')),
+          folder(t('Inbox'), ICONS.inbox, { active: true, count: this.inboxCount }),
+          folder(t('Sent Items'), ICONS.send),
+          folder(t('Drafts'), ICONS.draft),
+          h('div', { class: 'group' }, icon(ICONS.chevronDown, 'icon small'), t('Folders')),
+          folder(t('Archive'), ICONS.archive),
+          folder(t('Deleted Items'), ICONS.trash),
+          folder(t('Junk Email'), ICONS.flag),
+          folder(t('Notes'), ICONS.pencil),
         ),
         h('div', { class: 'list-pane' }, this.listHead, scroller),
         this.reading,
@@ -145,14 +146,14 @@ export class OutlookStyleTheme extends MailTheme {
     if (this.mailbox.textContent !== box) this.mailbox.textContent = box;
     this.mailbox.hidden = !box;
     this.listHead.replaceChildren(
-      h('div', { class: 'list-title' }, 'Inbox', h('span', { class: 'star' }, icon(ICONS.star, 'icon small'))),
+      h('div', { class: 'list-title' }, t('Inbox'), h('span', { class: 'star' }, icon(ICONS.star, 'icon small'))),
       h(
         'div',
         { class: 'pivots' },
-        h('span', { class: 'pivot on' }, 'Focused'),
-        h('span', { class: 'pivot' }, 'Other'),
+        h('span', { class: 'pivot on' }, t('Focused')),
+        h('span', { class: 'pivot' }, t('Other')),
         h('span', { class: 'spacer' }),
-        h('button', { class: 'icon-btn small', title: 'Filter' }, icon(ICONS.filter, 'icon small')),
+        h('button', { class: 'icon-btn small', title: t('Filter') }, icon(ICONS.filter, 'icon small')),
       ),
     );
     this.renderReading(vm);
@@ -160,24 +161,24 @@ export class OutlookStyleTheme extends MailTheme {
 
   protected renderInbox(vm: ViewModel): Node {
     this.subjectPrefix = vm.subjectPrefix;
-    if (vm.loading && !vm.inbox.length) return h('div', { class: 'empty' }, 'Loading…');
+    if (vm.loading && !vm.inbox.length) return h('div', { class: 'empty' }, t('Loading…'));
     if (!vm.inbox.length) {
       return h(
         'div',
         { class: 'empty' },
-        vm.query ? 'We didn’t find anything. Try other words.' : "You're all caught up.",
+        vm.query ? t('We didn’t find anything. Try other words.') : t("You're all caught up."),
       );
     }
     const selected = vm.view === 'thread' ? vm.threadRoot?.conversationId : undefined;
     return h(
       'div',
       { role: 'list' },
-      h('div', { class: 'day' }, 'Today'),
+      h('div', { class: 'day' }, t('Today')),
       vm.inbox.map((r) => this.item(r, r.post.conversationId === selected, r.post.conversationId === vm.cursorId)),
       h(
         'div',
         { class: 'more-row' },
-        h('button', { class: 'link-btn', on: { click: () => this.actions.loadMore() } }, 'Load more items'),
+        h('button', { class: 'link-btn', on: { click: () => this.actions.loadMore() } }, t('Load more items')),
       ),
     );
   }
@@ -217,7 +218,8 @@ export class OutlookStyleTheme extends MailTheme {
         h(
           'div',
           { class: 'preview' },
-          snippetOf(post) || (post.repostedBy ? `Forwarded by ${post.repostedBy.name}` : `@${post.author.handle}`),
+          snippetOf(post) ||
+            (post.repostedBy ? t('Forwarded by {name}', { name: post.repostedBy.name }) : `@${post.author.handle}`),
         ),
       ),
     );
@@ -227,7 +229,7 @@ export class OutlookStyleTheme extends MailTheme {
     const root = vm.view === 'thread' ? vm.threadRoot : undefined;
     if (!root && vm.view === 'thread' && vm.loading) {
       this.shownThread = undefined;
-      this.reading.replaceChildren(h('div', { class: 'nothing' }, h('div', { class: 'faint' }, 'Loading…')));
+      this.reading.replaceChildren(h('div', { class: 'nothing' }, h('div', { class: 'faint' }, t('Loading…'))));
       return;
     }
     if (!root) {
@@ -237,8 +239,8 @@ export class OutlookStyleTheme extends MailTheme {
           'div',
           { class: 'nothing' },
           icon(ICONS.mail, 'icon big'),
-          h('div', null, 'Select an item to read'),
-          h('div', { class: 'faint' }, 'Nothing is selected'),
+          h('div', null, t('Select an item to read')),
+          h('div', { class: 'faint' }, t('Nothing is selected')),
         ),
       );
       return;
@@ -265,10 +267,14 @@ export class OutlookStyleTheme extends MailTheme {
         h('h2', null, vm.subjectPrefix + subjectOf(root)),
         h(
           'button',
-          { class: 'icon-btn', title: 'Open original', on: { click: () => this.actions.showOriginal(root) } },
+          { class: 'icon-btn', title: t('Open original'), on: { click: () => this.actions.showOriginal(root) } },
           icon(ICONS.open),
         ),
-        h('button', { class: 'icon-btn', title: 'Close', on: { click: () => this.actions.back() } }, icon(ICONS.back)),
+        h(
+          'button',
+          { class: 'icon-btn', title: t('Close'), on: { click: () => this.actions.back() } },
+          icon(ICONS.back),
+        ),
       ),
       ...(vm.picturesHidden && hasPictures(posts) ? [picturesBanner('pics', () => this.actions.showPictures())] : []),
       ...posts.map((p) => this.message(p, root, vm.picturesHidden)),
@@ -293,22 +299,26 @@ export class OutlookStyleTheme extends MailTheme {
             h('span', { class: 'from' }, p.author.name),
             h('span', { class: 'addr' }, ` <@${p.author.handle}>`),
           ),
-          h('div', { class: 'to' }, p.repostedBy ? `Forwarded by ${p.repostedBy.name}` : 'To: You'),
+          h(
+            'div',
+            { class: 'to' },
+            p.repostedBy ? t('Forwarded by {name}', { name: p.repostedBy.name }) : t('To: You'),
+          ),
         ),
         h(
           'div',
           { class: 'card-actions' },
           h(
             'button',
-            { class: 'icon-btn small', title: 'Reply', on: { click: () => this.actions.showOriginal(root) } },
+            { class: 'icon-btn small', title: t('Reply'), on: { click: () => this.actions.showOriginal(root) } },
             icon(ICONS.reply, 'icon small'),
           ),
           h(
             'button',
-            { class: 'icon-btn small', title: 'Forward', on: { click: () => this.actions.showOriginal(root) } },
+            { class: 'icon-btn small', title: t('Forward'), on: { click: () => this.actions.showOriginal(root) } },
             icon(ICONS.forward, 'icon small'),
           ),
-          h('button', { class: 'icon-btn small', title: 'More actions' }, icon(ICONS.moreH, 'icon small')),
+          h('button', { class: 'icon-btn small', title: t('More actions') }, icon(ICONS.moreH, 'icon small')),
           h('div', { class: 'when' }, longDate(p.createdAt)),
         ),
       ),

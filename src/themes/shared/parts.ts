@@ -1,4 +1,5 @@
 // Building blocks both mail themes use for post content.
+import { dateLocale, t } from '../../core/i18n';
 import { colorFor, initials, statsOf } from '../../core/email';
 import type { Author, Media, Post } from '../../core/model';
 import { h, icon, richText } from './dom';
@@ -54,8 +55,8 @@ export function picturesBanner(cls: string, onShow: () => void): HTMLElement {
     'div',
     { class: cls, role: 'status' },
     icon(ICONS.image, 'icon small'),
-    h('span', null, 'Pictures in this conversation are hidden.'),
-    h('button', { class: `${cls}-btn`, type: 'button', on: { click: onShow } }, 'Show pictures'),
+    h('span', null, t('Pictures in this conversation are hidden.')),
+    h('button', { class: `${cls}-btn`, type: 'button', on: { click: onShow } }, t('Show pictures')),
   );
 }
 
@@ -63,9 +64,9 @@ function quoteBlock(q: Post, cls: BodyClasses, hidePictures: boolean, onOpen?: (
   return h(
     'div',
     { class: cls.quote },
-    h('div', null, '---------- Forwarded message ---------'),
-    h('div', null, 'From: ', h('b', null, q.author.name), ` <@${q.author.handle}>`),
-    h('div', null, `Date: ${new Date(q.createdAt).toLocaleString()}`),
+    h('div', null, t('---------- Forwarded message ---------')),
+    h('div', null, t('From: '), h('b', null, q.author.name), ` <@${q.author.handle}>`),
+    h('div', null, t('Date: {date}', { date: new Date(q.createdAt).toLocaleString(dateLocale()) })),
     h('br'),
     q.text ? h('div', { class: cls.text }, richText(q.text)) : null,
     q.media.length ? attachments(q.media, cls.attachments, hidePictures, onOpen) : null,
@@ -167,6 +168,8 @@ export class LogoSlot {
   set(url: string | undefined): void {
     if (url === this.shown) return;
     this.shown = url;
-    this.el.replaceChildren(...(url ? [h('img', { class: 'custom-logo', src: url, alt: 'Logo' })] : this.fallback()));
+    this.el.replaceChildren(
+      ...(url ? [h('img', { class: 'custom-logo', src: url, alt: t('Logo') })] : this.fallback()),
+    );
   }
 }
