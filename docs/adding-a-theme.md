@@ -25,6 +25,10 @@ site, so every theme works with every source.
 - `cursorId`: the conversation under the keyboard cursor. Mark its row with
   `aria-current="true"` and a visible style; `MailTheme` scrolls it into view.
 
+- `accountName`, `accountEmail`: the account the user set. Show them with
+  `AccountSlot` from `shared/parts.ts`, which falls back to your placeholder.
+- `subjectPrefix`: put it in front of every subject you show (`""` or
+  `"[External] "`).
 - `query`: the search text. When `inbox` is empty and `query` is set, say
   that nothing matched rather than that the inbox is empty.
 

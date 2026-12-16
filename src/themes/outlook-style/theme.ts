@@ -4,7 +4,7 @@ import type { InboxRow, ViewModel } from '../../core/theme';
 import { MailTheme, svgFavicon } from '../shared/base';
 import { h, icon } from '../shared/dom';
 import { ICONS } from '../shared/icons';
-import { avatar, body, hasPictures, LogoSlot, picturesBanner } from '../shared/parts';
+import { AccountSlot, avatar, body, hasPictures, LogoSlot, picturesBanner } from '../shared/parts';
 import { styles } from './styles';
 
 const FAVICON = svgFavicon(
@@ -24,6 +24,10 @@ export class OutlookStyleTheme extends MailTheme {
   private inboxCount!: HTMLElement;
   private logo = new LogoSlot('app-name', () => [document.createTextNode('Mail')]);
   private reading!: HTMLElement;
+  private account = new AccountSlot('me', 'ME', 2);
+  private mailbox = h('div', { class: 'mailbox' });
+  private subjectPrefix = '';
+  private shownPrefix = '';
   private listHead!: HTMLElement;
   private shownThread?: string;
   private shownCount = 0;
@@ -79,7 +83,7 @@ export class OutlookStyleTheme extends MailTheme {
           iconBtn(ICONS.calendar, 'My Day'),
           iconBtn(ICONS.settings, 'Settings'),
           iconBtn(ICONS.help, 'Help'),
-          h('span', { class: 'me' }, 'ME'),
+          this.account.el,
         ),
       ),
       h(
@@ -115,6 +119,7 @@ export class OutlookStyleTheme extends MailTheme {
         h(
           'nav',
           { class: 'folders' },
+          this.mailbox,
           h('div', { class: 'group' }, icon(ICONS.chevronDown, 'icon small'), 'Favorites'),
           folder('Inbox', ICONS.inbox, { active: true, count: this.inboxCount }),
           folder('Sent Items', ICONS.send),
@@ -135,6 +140,10 @@ export class OutlookStyleTheme extends MailTheme {
   protected override updateChrome(vm: ViewModel) {
     this.inboxCount.textContent = vm.unreadCount ? compactNumber(vm.unreadCount) : '';
     this.logo.set(vm.logoUrl);
+    this.account.set(vm.accountName, vm.accountEmail);
+    const box = vm.accountEmail ?? '';
+    if (this.mailbox.textContent !== box) this.mailbox.textContent = box;
+    this.mailbox.hidden = !box;
     this.listHead.replaceChildren(
       h('div', { class: 'list-title' }, 'Inbox', h('span', { class: 'star' }, icon(ICONS.star, 'icon small'))),
       h(
@@ -150,6 +159,7 @@ export class OutlookStyleTheme extends MailTheme {
   }
 
   protected renderInbox(vm: ViewModel): Node {
+    this.subjectPrefix = vm.subjectPrefix;
     if (vm.loading && !vm.inbox.length) return h('div', { class: 'empty' }, 'Loading…');
     if (!vm.inbox.length) {
       return h(
@@ -203,7 +213,7 @@ export class OutlookStyleTheme extends MailTheme {
           post.media.length ? icon(ICONS.attach, 'icon small') : null,
           h('span', { class: 'date' }, shortDate(post.createdAt)),
         ),
-        h('div', { class: 'subject' }, subjectOf(post)),
+        h('div', { class: 'subject' }, this.subjectPrefix + subjectOf(post)),
         h(
           'div',
           { class: 'preview' },
@@ -238,7 +248,8 @@ export class OutlookStyleTheme extends MailTheme {
     if (
       this.shownThread === root.conversationId &&
       this.shownCount === posts.length &&
-      this.shownHidden === vm.picturesHidden
+      this.shownHidden === vm.picturesHidden &&
+      this.shownPrefix === vm.subjectPrefix
     )
       return;
     const sameThread = this.shownThread === root.conversationId;
@@ -246,11 +257,12 @@ export class OutlookStyleTheme extends MailTheme {
     this.shownThread = root.conversationId;
     this.shownCount = posts.length;
     this.shownHidden = vm.picturesHidden;
+    this.shownPrefix = vm.subjectPrefix;
     this.reading.replaceChildren(
       h(
         'div',
         { class: 'conv-head' },
-        h('h2', null, subjectOf(root)),
+        h('h2', null, vm.subjectPrefix + subjectOf(root)),
         h(
           'button',
           { class: 'icon-btn', title: 'Open original', on: { click: () => this.actions.showOriginal(root) } },

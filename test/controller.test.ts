@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { SourceAdapter } from '../src/core/adapter';
+import { DEFAULT_BRANDING } from '../src/core/branding';
 import { DEFAULT_SETTINGS } from '../src/core/settings';
 import { PostStore } from '../src/core/store';
 import { Controller } from '../src/content/controller';
@@ -102,10 +103,10 @@ describe('Controller', () => {
     await frame();
     const logo = 'data:image/png;base64,TE9HTw==';
     const icon = 'data:image/png;base64,SUNPTg==';
-    controller.setBranding({ logo, icon, logoAsIcon: true });
+    controller.setBranding({ ...DEFAULT_BRANDING, logo, icon, logoAsIcon: true });
     expect(shadow()?.querySelector('.custom-logo')?.getAttribute('src')).toBe(logo);
     expect(document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href).toBe(icon);
-    controller.setBranding({ logo, icon, logoAsIcon: false });
+    controller.setBranding({ ...DEFAULT_BRANDING, logo, icon, logoAsIcon: false });
     expect(document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href).not.toBe(icon);
   });
 
@@ -242,6 +243,25 @@ describe('Controller', () => {
     escKey();
     expect(input.value).toBe('');
     expect(shadow()!.querySelectorAll('[role="listitem"]').length).toBeGreaterThan(5);
+  });
+
+  it('shows the chosen account, tab title and [External] tag, but no tag in the decoy', async () => {
+    const { store, shadow, controller } = setup();
+    store.add([{ post: makePost({ id: '1', text: 'Sunrise hike' }), origin: 'timeline' }]);
+    await frame();
+    controller.setBranding({
+      ...DEFAULT_BRANDING,
+      accountName: 'Alex Morgan',
+      accountEmail: 'alex@example.com',
+      tabTitle: 'Inbox - Northwind Mail',
+      externalTag: true,
+    });
+    expect(shadow()!.querySelector('.me')?.textContent).toBe('A');
+    expect(shadow()!.querySelector('.me')?.getAttribute('title')).toBe('Alex Morgan\nalex@example.com');
+    expect(shadow()!.querySelector('.subject')?.textContent).toBe('[External] Sunrise hike');
+    expect(document.title).toBe('Inbox - Northwind Mail');
+    escKey();
+    expect(shadow()!.querySelector('.subject')?.textContent).not.toContain('[External]');
   });
 
   it('turns off when disabled in settings', async () => {

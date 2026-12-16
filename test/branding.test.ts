@@ -5,8 +5,8 @@ const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 
 describe('branding', () => {
   it('keeps PNG data URLs and defaults the tab icon option on', () => {
-    expect(normalizeBranding({ logo: PNG, icon: PNG })).toEqual({ logo: PNG, icon: PNG, logoAsIcon: true });
-    expect(normalizeBranding(undefined)).toEqual({ logo: undefined, icon: undefined, logoAsIcon: true });
+    expect(normalizeBranding({ logo: PNG, icon: PNG })).toMatchObject({ logo: PNG, icon: PNG, logoAsIcon: true });
+    expect(normalizeBranding(undefined)).toMatchObject({ logo: undefined, icon: undefined, logoAsIcon: true });
     expect(normalizeBranding({ logoAsIcon: false }).logoAsIcon).toBe(false);
   });
 
@@ -18,6 +18,23 @@ describe('branding', () => {
     expect(b.logo).toBeUndefined();
     expect(b.icon).toBeUndefined();
     expect(normalizeBranding({ logo: `${PNG}"><script>` }).logo).toBeUndefined();
+  });
+
+  it('keeps account and title as short single lines, and the External tag off by default', () => {
+    const b = normalizeBranding({
+      accountName: '  Alex\nMorgan  ',
+      accountEmail: 'a'.repeat(200),
+      tabTitle: '   ',
+      externalTag: 'yes',
+    });
+    expect(b.accountName).toBe('Alex Morgan');
+    expect([...b.accountEmail!]).toHaveLength(80);
+    expect(b.tabTitle).toBeUndefined();
+    expect(b.externalTag).toBe(false);
+    expect(normalizeBranding({ accountName: 42, externalTag: true })).toMatchObject({
+      accountName: undefined,
+      externalTag: true,
+    });
   });
 
   it('fits images inside a box without scaling up', () => {

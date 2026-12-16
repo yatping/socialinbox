@@ -21,6 +21,11 @@ export interface ViewModel {
   unreadCount: number;
   /** The user's own logo (PNG data URL), shown in place of the theme's default mark. */
   logoUrl?: string;
+  /** The account the user chose to show (settings page); themes fall back to their own placeholder. */
+  accountName?: string;
+  accountEmail?: string;
+  /** Put in front of every subject, e.g. "[External] ", or "". */
+  subjectPrefix: string;
   /** True when the open conversation's pictures are hidden behind "Show pictures". */
   picturesHidden: boolean;
   /** The conversation the keyboard cursor is on (j/k), if any. Themes mark that row with aria-current. */

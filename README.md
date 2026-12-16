@@ -44,6 +44,9 @@ Nothing leaves your browser.
   like a mail client.
 - **Your own logo.** Upload a logo in the settings to show it in place of the
   "Mail" mark, and as the tab icon if you like. It stays on your device.
+- **Your own account.** Set the name and address shown in the corner, your
+  own tab title, and an "[External]" tag on subjects, on the settings page.
+  These stay on your device.
 - **Infinite scroll.** Scroll to the bottom and older posts load, just as on
   the site.
 - **Private by design.** No servers, no accounts, no analytics. See the

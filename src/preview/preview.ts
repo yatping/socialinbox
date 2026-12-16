@@ -1,8 +1,15 @@
 // Theme preview page for development: renders a theme with sample posts and
-// no extension APIs. Query params: ?theme=<id>&thread=<postId>&now=<ISO time>&lang=<BCP 47>&logo=demo
-// (`decoy=1` starts in the decoy inbox; `pictures=show` shows attached pictures without asking; `sample=zh` uses Traditional Chinese posts; `logo=demo` shows a made-up company logo, as if the user had uploaded one).
-// (`now` pins the clock and `lang` the formatting locale, for stable screenshots).
+// no extension APIs. Query params:
+//   theme=<id>        which theme (default: the first)
+//   thread=<postId>   open a conversation, e.g. p0
+//   now=<ISO time>    pin the clock, and lang=<BCP 47> the locale, for stable screenshots
+//   sample=zh         Traditional Chinese sample posts
+//   pictures=show     show attached pictures without asking
+//   decoy=1           start in the decoy inbox
+//   logo=demo         a made-up company logo, as if the user had uploaded one
+//   account=demo      a made-up account name and address, and the [External] tag
 import type { SourceAdapter } from '../core/adapter';
+import { DEFAULT_BRANDING } from '../core/branding';
 import { PostStore } from '../core/store';
 import { Controller } from '../content/controller';
 import { themes } from '../themes';
@@ -37,9 +44,14 @@ const controller = new Controller(adapter, store, {
   showPictures: params.get('pictures') === 'show',
 });
 store.add(samplePosts(Date.now(), params.get('sample') === 'zh' ? 'zh' : 'en'));
-if (params.get('logo') === 'demo') {
-  const logo = demoLogo();
-  controller.setBranding({ logo, icon: logo, logoAsIcon: false });
+const logo = params.get('logo') === 'demo' ? demoLogo() : undefined;
+const account = params.get('account') === 'demo';
+if (logo || account) {
+  controller.setBranding({
+    ...DEFAULT_BRANDING,
+    ...(logo ? { logo, icon: logo, logoAsIcon: false } : {}),
+    ...(account ? { accountName: 'Alex Morgan', accountEmail: 'alex.morgan@example.com', externalTag: true } : {}),
+  });
 }
 
 /** A made-up wordmark ("Northwind"), drawn on a canvas like an uploaded logo would be. */

@@ -46,7 +46,7 @@ the requests their users file. Each step is one commit.
 | 12  | Decoy inbox: <kbd>Esc</kbd> swaps the feed for made-up work mail in the same theme, and back                                                      | done   |
 | 13  | Keyboard navigation: <kbd>j</kbd>/<kbd>k</kbd>, arrows, <kbd>Enter</kbd>/<kbd>o</kbd>, <kbd>u</kbd>, and site shortcuts blocked under the overlay | done   |
 | 14  | Search box filters the loaded posts by author, handle and text; <kbd>/</kbd> focuses it                                                           | done   |
-| 15  | Disguise settings: account name/email, custom tab title, an "[External]" subject prefix (in `chrome.storage.local`)                               | todo   |
+| 15  | Disguise settings: account name/email, custom tab title, an "[External]" subject prefix (in `chrome.storage.local`)                               | done   |
 | 16  | Full-size picture viewer with <kbd>←</kbd>/<kbd>→</kbd>                                                                                           | todo   |
 | 17  | Interface in Traditional Chinese as well as English, following the browser's language                                                             | todo   |
 | 18  | Code-review theme: the feed as a list of pull requests waiting for review (no third-party branding)                                               | todo   |

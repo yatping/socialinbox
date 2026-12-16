@@ -28,6 +28,7 @@ function vm(over: Partial<ViewModel> = {}): ViewModel {
     unreadCount: 1,
     picturesHidden: false,
     query: '',
+    subjectPrefix: '',
     ...over,
   };
 }

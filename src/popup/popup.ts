@@ -1,4 +1,4 @@
-import { loadBranding, onBrandingChanged, saveBranding, type Branding } from '../core/branding';
+import { loadBranding, onBrandingChanged, saveBranding, TEXT_MAX, type Branding } from '../core/branding';
 import { loadSettings, saveSettings, themeFor, type Settings } from '../core/settings';
 import { sources } from '../sources';
 import { themes } from '../themes';
@@ -20,7 +20,8 @@ async function main() {
   let logoError = '';
   onBrandingChanged((b) => {
     branding = b;
-    render();
+    // Re-rendering would take the caret out of a field the user is typing in.
+    if (!(document.activeElement instanceof HTMLInputElement && document.activeElement.type === 'text')) render();
   });
 
   function render(): void {
@@ -62,6 +63,7 @@ async function main() {
     list.append(el('label', { class: 'check', for: 'show-pictures' }, pics, 'Show pictures without asking'));
     app.append(list);
     app.append(logoSection());
+    app.append(disguiseSection());
 
     app.append(
       el(
@@ -144,6 +146,54 @@ async function main() {
       ),
     );
     if (logoError) section.append(el('p', { class: 'error' }, logoError));
+    return section;
+  }
+
+  function disguiseSection(): HTMLElement {
+    const section = el('section', { class: `disguise${settings.enabled ? '' : ' disabled'}` });
+    if (!isPage) {
+      const change = el('button', { type: 'button', class: 'link-button' }, 'Change…');
+      change.addEventListener('click', () => void chrome.runtime.openOptionsPage());
+      const who = branding.accountName || branding.accountEmail || 'Default';
+      section.append(
+        el('div', { class: 'row' }, el('span', null, 'Account'), el('span', { class: 'logo-default' }, who), change),
+      );
+      return section;
+    }
+    section.append(el('h2', null, 'Account and tab'));
+    const fields: [keyof Branding, string, string][] = [
+      ['accountName', 'Name', 'Shown as you, e.g. Alex Morgan'],
+      ['accountEmail', 'Email', 'e.g. alex@example.com'],
+      ['tabTitle', 'Tab title', 'Leave empty for the look’s own title'],
+    ];
+    for (const [key, label, placeholder] of fields) {
+      const input = el('input', {
+        type: 'text',
+        id: `field-${key}`,
+        maxlength: String(TEXT_MAX),
+        placeholder,
+        autocomplete: 'off',
+      }) as HTMLInputElement;
+      input.value = (branding[key] as string | undefined) ?? '';
+      // Each field saves on its own timer, so typing in one never drops another's edit.
+      let timer = 0;
+      input.addEventListener('input', () => {
+        clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          branding = { ...branding, [key]: input.value.trim() || undefined };
+          void saveBranding(branding);
+        }, 250);
+      });
+      section.append(el('div', { class: 'row field' }, el('label', { for: input.id }, label), input));
+    }
+    const tag = el('input', { type: 'checkbox', id: 'external-tag' }) as HTMLInputElement;
+    tag.checked = branding.externalTag;
+    tag.addEventListener('change', () => {
+      branding = { ...branding, externalTag: tag.checked };
+      void saveBranding(branding);
+    });
+    section.append(el('label', { class: 'check', for: 'external-tag' }, tag, 'Add [External] to subjects'));
+    section.append(el('p', { class: 'hint small' }, 'Kept on this device only. Changes show in open tabs right away.'));
     return section;
   }
 

@@ -1,5 +1,7 @@
-// The user's own logo, shown in place of the generic "Mail" mark.
-// Kept in chrome.storage.local: images are too big for sync storage.
+// How the disguise looks for this user: their own logo in place of the
+// generic "Mail" mark, the account shown in the corner, the tab title and an
+// "[External]" subject tag. Kept in chrome.storage.local: images are too big
+// for sync storage, and names and addresses should not sync to other devices.
 
 export interface Branding {
   /** PNG data URL, at most LOGO_MAX in size. */
@@ -8,9 +10,20 @@ export interface Branding {
   icon?: string;
   /** Use `icon` as the tab's favicon while the inbox is showing. */
   logoAsIcon: boolean;
+  /** Shown as the signed-in account, e.g. "Alex Chen". */
+  accountName?: string;
+  /** Shown under the account name, e.g. "alex@example.com". */
+  accountEmail?: string;
+  /** Replaces the theme's tab title when set. */
+  tabTitle?: string;
+  /** Prefix subjects with "[External]", as company mail systems do. */
+  externalTag: boolean;
 }
 
-export const DEFAULT_BRANDING: Branding = { logoAsIcon: true };
+export const DEFAULT_BRANDING: Branding = { logoAsIcon: true, externalTag: false };
+/** Longest name, address or title kept. */
+export const TEXT_MAX = 80;
+export const EXTERNAL_TAG = '[External] ';
 export const LOGO_MAX = { width: 480, height: 96 };
 export const ICON_SIZE = 64;
 
@@ -40,7 +53,18 @@ export function normalizeBranding(raw: unknown): Branding {
     logo: png(v.logo),
     icon: png(v.icon),
     logoAsIcon: typeof v.logoAsIcon === 'boolean' ? v.logoAsIcon : DEFAULT_BRANDING.logoAsIcon,
+    accountName: text(v.accountName),
+    accountEmail: text(v.accountEmail),
+    tabTitle: text(v.tabTitle),
+    externalTag: v.externalTag === true,
   };
+}
+
+/** A short single line of plain text, or undefined when empty. */
+function text(x: unknown): string | undefined {
+  if (typeof x !== 'string') return undefined;
+  const s = [...x.replace(/[\u0000-\u001f\u007f]+/g, ' ').trim()].slice(0, TEXT_MAX).join('');
+  return s || undefined;
 }
 
 /** Scale (width, height) down to fit inside (maxW, maxH), keeping the aspect ratio. Never scales up. */

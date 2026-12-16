@@ -107,6 +107,31 @@ export function fileName(m: Media, i: number): string {
 }
 
 /**
+ * The account circle in a theme's top bar: initials of the account the user
+ * set on the settings page, or the theme's placeholder letters.
+ */
+export class AccountSlot {
+  readonly el: HTMLElement;
+
+  constructor(
+    cls: string,
+    private placeholder: string,
+    private letters: 1 | 2,
+  ) {
+    this.el = h('span', { class: cls }, placeholder);
+  }
+
+  set(name: string | undefined, email: string | undefined): void {
+    const who = name || email?.split('@')[0];
+    const text = who ? initials(who).slice(0, this.letters) : this.placeholder;
+    if (this.el.textContent !== text) this.el.textContent = text;
+    const label = [name, email].filter(Boolean).join('\n');
+    if (label) this.el.title = label;
+    else this.el.removeAttribute('title');
+  }
+}
+
+/**
  * The brand area in a theme's top bar: the theme's default mark, or the
  * user's uploaded logo when there is one.
  */

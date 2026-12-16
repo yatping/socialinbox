@@ -141,3 +141,10 @@ PNGs, so only plain pixels reach the page: an SVG cannot carry script. The
 content script accepts only `data:image/png` URLs and passes the logo to themes
 as `ViewModel.logoUrl`; themes show it with `LogoSlot` from `shared/parts.ts`.
 The controller uses the square version as the tab icon when that option is on.
+
+The same local record holds the account name and address, a custom tab title
+and the "[External]" subject tag, so they never sync to other devices.
+`normalizeBranding` keeps them as short single lines of plain text. Themes
+get `accountName`/`accountEmail` (shown with `AccountSlot`) and
+`subjectPrefix`; the controller uses the custom title in place of the
+theme's. The decoy inbox never gets the tag.

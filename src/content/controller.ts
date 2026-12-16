@@ -1,5 +1,5 @@
 import type { SourceAdapter } from '../core/adapter';
-import { DEFAULT_BRANDING, type Branding } from '../core/branding';
+import { DEFAULT_BRANDING, EXTERNAL_TAG, type Branding } from '../core/branding';
 import { DECOY_UNREAD, decoyPosts } from '../core/decoy';
 import type { Post } from '../core/model';
 import { matches } from '../core/search';
@@ -153,7 +153,7 @@ export class Controller {
     if (this.host && !this.host.isConnected) document.documentElement.appendChild(this.host);
     const vm = this.viewModel();
     this.theme.update(vm);
-    this.disguise.start(this.favicon(), this.theme.documentTitle(vm));
+    this.disguise.start(this.favicon(), this.branding.tabTitle || this.theme.documentTitle(vm));
   }
 
   /** The user's logo as the tab icon when they chose that, otherwise the theme's. */
@@ -179,6 +179,9 @@ export class Controller {
       loading: !this.gotData || (this.settling() && (this.view === 'thread' ? !root : !all.length)),
       unreadCount: all.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
+      accountName: this.branding.accountName,
+      accountEmail: this.branding.accountEmail,
+      subjectPrefix: this.branding.externalTag ? EXTERNAL_TAG : '',
       picturesHidden: !this.settings.showPictures && !(root && this.revealed.has(root.conversationId)),
       cursorId: this.cursor,
       query: q,
@@ -201,6 +204,10 @@ export class Controller {
       loading: false,
       unreadCount: all.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
+      accountName: this.branding.accountName,
+      accountEmail: this.branding.accountEmail,
+      // Decoy mail is internal: no external tag.
+      subjectPrefix: '',
       picturesHidden: true,
       cursorId: this.cursor,
       query: this.query,

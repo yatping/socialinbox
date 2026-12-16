@@ -4,7 +4,7 @@ import type { InboxRow, ViewModel } from '../../core/theme';
 import { MailTheme, svgFavicon } from '../shared/base';
 import { h, icon } from '../shared/dom';
 import { ICONS } from '../shared/icons';
-import { avatar, body, hasPictures, LogoSlot, picturesBanner } from '../shared/parts';
+import { AccountSlot, avatar, body, hasPictures, LogoSlot, picturesBanner } from '../shared/parts';
 import { styles } from './styles';
 
 const FAVICON = svgFavicon(
@@ -27,6 +27,8 @@ export class GmailStyleTheme extends MailTheme {
   favicon = FAVICON;
   protected styles = styles;
   private inboxCount!: HTMLElement;
+  private account = new AccountSlot('me', 'M', 1);
+  private subjectPrefix = '';
   private logo = new LogoSlot('logo', () => [icon(ICONS.mail, 'logo-icon'), h('span', null, 'Mail')]);
 
   protected buildShell() {
@@ -65,7 +67,7 @@ export class GmailStyleTheme extends MailTheme {
           iconBtn(ICONS.help, 'Support'),
           iconBtn(ICONS.settings, 'Settings'),
           iconBtn(ICONS.apps, 'Apps'),
-          h('span', { class: 'me' }, 'M'),
+          this.account.el,
         ),
       ),
       h(
@@ -101,9 +103,11 @@ export class GmailStyleTheme extends MailTheme {
   protected override updateChrome(vm: ViewModel) {
     this.inboxCount.textContent = vm.unreadCount ? compactNumber(vm.unreadCount) : '';
     this.logo.set(vm.logoUrl);
+    this.account.set(vm.accountName, vm.accountEmail);
   }
 
   protected renderInbox(vm: ViewModel): Node {
+    this.subjectPrefix = vm.subjectPrefix;
     const toolbar = h(
       'div',
       { class: 'toolbar' },
@@ -170,7 +174,7 @@ export class GmailStyleTheme extends MailTheme {
       h(
         'span',
         { class: 'line' },
-        h('span', { class: 'subject' }, subjectOf(post)),
+        h('span', { class: 'subject' }, this.subjectPrefix + subjectOf(post)),
         h('span', { class: 'snippet' }, `\u00a0-\u00a0${snippetOf(post) || `@${post.author.handle}`}`),
         post.media.length
           ? h(
@@ -225,7 +229,12 @@ export class GmailStyleTheme extends MailTheme {
       h(
         'div',
         { class: 'thread' },
-        h('h2', { class: 'thread-subject' }, root ? subjectOf(root) : '', h('span', { class: 'tag' }, 'Inbox')),
+        h(
+          'h2',
+          { class: 'thread-subject' },
+          root ? vm.subjectPrefix + subjectOf(root) : '',
+          h('span', { class: 'tag' }, 'Inbox'),
+        ),
         vm.picturesHidden && hasPictures(posts) ? picturesBanner('pics', () => this.actions.showPictures()) : null,
         posts.map((p) => this.message(p, vm.picturesHidden)),
         h(

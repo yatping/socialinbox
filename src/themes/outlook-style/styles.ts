@@ -43,6 +43,8 @@ a { color: #0f6cbd; }
 .rail-btn:hover { background: #f0f0f0; }
 .folders { width: 220px; flex: none; overflow-y: auto; }
 .group { display: flex; align-items: center; gap: 6px; padding: 10px 8px 4px; font-weight: 600; }
+.mailbox { padding: 6px 8px 2px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mailbox[hidden] { display: none; }
 .folder { height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 10px 0 22px; border-radius: 4px; color: #242424; text-decoration: none; cursor: pointer; }
 .folder .icon { fill: #616161; }
 .folder:hover { background: #ebebeb; }
