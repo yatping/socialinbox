@@ -72,27 +72,14 @@ const ui = {
   inbox: path.join(work, 'ui-inbox.png'),
   thread: path.join(work, 'ui-thread.png'),
   outlook: path.join(work, 'ui-outlook.png'),
-  popup: path.join(work, 'ui-popup.png'),
+  review: path.join(work, 'ui-review.png'),
+  decoy: path.join(work, 'ui-decoy.png'),
 };
 shoot(preview('theme=gmail-style'), ui.inbox, 1440, 900, 2);
 shoot(preview('theme=gmail-style&thread=p0'), ui.thread, 1440, 900, 2);
 shoot(preview('theme=outlook-style&thread=p0'), ui.outlook, 1440, 900, 2);
-
-// The popup, with stand-ins for the extension APIs.
-const popupDir = path.join(work, 'popup');
-mkdirSync(popupDir, { recursive: true });
-for (const f of ['popup.js', 'popup.css']) {
-  writeFileSync(path.join(popupDir, f), readFileSync(path.join(root, 'dist/chrome', f)));
-}
-const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
-writeFileSync(
-  path.join(popupDir, 'index.html'),
-  `<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="popup.css">
-<style>:root{color-scheme:light}</style></head><body><main id="app"></main>
-<script>window.chrome={runtime:{getManifest:()=>({version:'${version}'})},storage:{sync:{get:async()=>({enabled:true,themes:{threads:'outlook-style'}}),set:async()=>{}},local:{get:async()=>({}),set:async()=>{}},onChanged:{addListener(){}}}};</script>
-<script src="popup.js"></script></body></html>`,
-);
-shoot(file(path.join(popupDir, 'index.html')), ui.popup, 300, 300, 3);
+shoot(preview('theme=code-review'), ui.review, 1440, 900, 2);
+shoot(preview('theme=gmail-style&decoy=1'), ui.decoy, 1440, 900, 2);
 
 // 2. Slides.
 const ICON = file(path.join(root, 'static/icons/icon128.png'));
@@ -127,6 +114,9 @@ const MAIL_FAVICON = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 const OUTLOOK_FAVICON = `data:image/svg+xml,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="2" fill="#0f6cbd"/><path d="M3 9l13 9 13-9" fill="none" stroke="#fff" stroke-width="2.2"/></svg>',
+)}`;
+const REVIEW_FAVICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#24292f"/><circle cx="10" cy="9" r="3" fill="none" stroke="#3fb950" stroke-width="2.4"/><circle cx="10" cy="23" r="3" fill="none" stroke="#3fb950" stroke-width="2.4"/><circle cx="22" cy="23" r="3" fill="none" stroke="#3fb950" stroke-width="2.4"/><path d="M10 12v8M22 20v-7a3 3 0 0 0-3-3h-4" fill="none" stroke="#3fb950" stroke-width="2.4"/></svg>',
 )}`;
 
 const browser = (img, tabTitle, favicon, style) => `<div class="window" style="${style}">
@@ -174,7 +164,7 @@ const slides = [
       glows('#a5b4fc', '#f0abfc') +
         headline(
           'Conversations read like email threads',
-          'Replies become messages. Photos and videos become attachments.',
+          'Replies become messages. Pictures stay hidden until you choose to show them.',
         ) +
         browser(ui.thread, 'Sunrise hike before work - Mail', MAIL_FAVICON, 'left:120px;top:330px;width:1040px'),
     ),
@@ -186,8 +176,9 @@ const slides = [
       800,
       BG.teal,
       glows('#7dd3fc', '#5eead4') +
-        headline('Prefer Outlook-style? Use the reading pane', 'Folders, message list and conversation side by side.') +
-        browser(ui.outlook, 'Mail - Inbox (21)', OUTLOOK_FAVICON, 'left:120px;top:330px;width:1040px'),
+        headline('Three looks to choose from', 'Gmail-style, Outlook-style, or every conversation as a pull request.') +
+        browser(ui.outlook, 'Mail - Inbox (21)', OUTLOOK_FAVICON, 'left:60px;top:320px;width:780px') +
+        browser(ui.review, 'Review requests (22)', REVIEW_FAVICON, 'left:440px;top:400px;width:780px'),
     ),
   ],
   [
@@ -197,14 +188,15 @@ const slides = [
       800,
       BG.night,
       glows('#6366f1', '#0ea5e9') +
-        `<div style="position:absolute;left:96px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center">
+        `<div style="position:absolute;left:84px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center">
           ${badge}
-          <h1>One shortcut back to the real site</h1>
-          <p class="sub" style="margin:18px 0 44px">Press it again and you are back in your inbox. Pick a look for each site from the toolbar.</p>
-          <div style="display:flex;align-items:center"><kbd>Alt</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>M</kbd></div>
-        </div>
-        <div class="window" style="right:96px;top:190px;width:420px;border-radius:18px">
-          <img class="shot" src="${file(ui.popup)}"></div>`,
+          <h1>Someone walking by? Press Esc</h1>
+          <p class="sub" style="margin:18px 0 40px">A decoy inbox of ordinary work mail takes its place. Press it again to come back.</p>
+          <div style="display:flex;align-items:center;gap:22px"><kbd>Esc</kbd><span class="sub" style="font-size:20px">Decoy inbox</span></div>
+          <div style="display:flex;align-items:center;margin-top:30px"><kbd>Alt</kbd><span class="plus">+</span><kbd>Shift</kbd><span class="plus">+</span><kbd>M</kbd></div>
+          <p class="sub" style="font-size:20px;margin-top:14px">Switch to the real site and back</p>
+        </div>` +
+        browser(ui.decoy, 'Inbox (3) - Mail', MAIL_FAVICON, 'left:610px;top:150px;width:860px'),
     ),
   ],
   [
@@ -274,7 +266,7 @@ const slides = [
       glows('#60a5fa', '#22d3ee') +
         `<div style="position:absolute;left:90px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center">
           ${badge}<h1 style="font-size:54px">Your social feed, disguised as email</h1>
-          <p class="sub" style="margin-top:16px">X and Threads in a Gmail- or Outlook-style inbox. One shortcut back.</p></div>` +
+          <p class="sub" style="margin-top:16px">X and Threads as a mail inbox or a code review. One key to hide it.</p></div>` +
         browser(ui.inbox, 'Inbox (22) - Mail', MAIL_FAVICON, 'left:610px;top:80px;width:900px'),
     ),
   ],

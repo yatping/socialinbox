@@ -14,7 +14,7 @@ the GitHub release).
 
 **Summary** (from the manifest, max 132 characters):
 
-> Read X and Threads as a Gmail- or Outlook-style inbox, with a boss key. Runs entirely in your browser; nothing is sent anywhere.
+> Read X and Threads as a mail inbox or a code review, with keys to hide it. Runs entirely in your browser; nothing is sent anywhere.
 
 **Description:**
 
@@ -29,19 +29,32 @@ Each conversation becomes one row: the author is the sender, the first line is t
 ★ CONVERSATIONS AS EMAIL THREADS
 Open a row to read the post and its replies as messages. Quoted posts appear as forwarded messages, and photos and videos as attachments.
 
-★ TWO LOOKS
+★ THREE LOOKS
 • Gmail-style: a clean inbox with tabs and a conversation view.
 • Outlook-style: folder pane, message list and reading pane side by side.
+• Code review: every conversation is a pull request waiting for your review, and replies are review comments.
 Pick a look for each site from the toolbar.
+
+★ PICTURES STAY HIDDEN
+Photos show as blank attachments until you choose to show them, one conversation at a time, or turn them on for good in the settings. Click a picture to see it full size.
+
+★ PRESS ESC FOR A DECOY
+Someone walking by? Press Esc and a decoy inbox of ordinary work mail (IT notices, meeting updates) takes its place. Press Esc again to come back.
 
 ★ ONE SHORTCUT BACK
 Press Alt+Shift+M (Option+Shift+M on Mac) to switch between the inbox and the real site. Press it again to go back.
 
+★ KEYBOARD AND SEARCH
+Move with j and k, open with Enter, go back with u, and press / to search your feed. The site's own shortcuts are blocked while the inbox shows, so a stray key never likes or posts anything.
+
 ★ EVEN THE TAB IS IN DISGUISE
-While the inbox is showing, the tab's title and icon look like a mail client.
+While the inbox is showing, the tab's title and icon look like a mail client. Set your own account name, email address and tab title, and add an [External] tag to subjects if you like.
 
 ★ YOUR OWN LOGO
 Upload your company's logo in the settings and the inbox shows it in place of the "Mail" mark, and as the tab icon if you like. It stays on your device.
+
+★ NINE LANGUAGES
+English, 繁體中文, 简体中文, 日本語, 한국어, Español, Português (Brasil), Français and Deutsch. Posts are never translated.
 
 ★ PRIVATE BY DESIGN
 • No servers, no accounts, no analytics.
@@ -83,7 +96,7 @@ SocialInbox is an independent project and is not affiliated with, endorsed by or
 
 **Permission justification — `storage`:**
 
-> Saves the user's settings: whether the extension is on, which theme (Gmail-style or Outlook-style) to use for each site, and an optional logo the user uploads. Everything stays in the browser.
+> Saves the user's settings: whether the extension is on, which look (Gmail-style, Outlook-style or code review) to use for each site, whether pictures show without asking, the interface language, and an optional logo, account name, email address and tab title the user types in. Everything stays in the browser.
 
 **Permission justification — host permissions (x.com, twitter.com, threads.com, threads.net):**
 

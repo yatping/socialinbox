@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "SocialInbox",
   "version": "0.0.0",
-  "description": "Read X and Threads as a Gmail- or Outlook-style inbox, with a boss key. Runs entirely in your browser; nothing is sent anywhere.",
+  "description": "Read X and Threads as a mail inbox or a code review, with keys to hide it. Runs entirely in your browser; nothing is sent anywhere.",
   "homepage_url": "https://github.com/yatping/socialinbox",
   "permissions": ["storage"],
   "icons": {

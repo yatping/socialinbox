@@ -63,6 +63,8 @@ Nothing leaves your browser.
 | :------------------------------------------------: | :---------------------------------------------: |
 | ![Gmail-style](docs/images/gmail-style-thread.png) | ![Outlook-style](docs/images/outlook-style.png) |
 
+<p align="center"><img src="docs/images/code-review.png" alt="The same feed in the code review look, as a list of pull requests" width="700"><br><sub>Code review look</sub></p>
+
 <sub>Screenshots use made-up sample posts.</sub>
 
 ## Supported sites
