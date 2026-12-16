@@ -47,8 +47,8 @@ needs nothing from a theme: it arrives as an ordinary `ViewModel`.
 
 Wrap every word your theme shows in `t()` from `src/core/i18n.ts` (use
 `msg()` for labels kept in constants and `t(label)` where they are drawn), and
-add the Traditional Chinese to `ZH_TW`. Never pass post content through
-`t()`. `npm test` lists anything missing.
+add a translation to every table in `src/core/locales/`. Never pass post
+content through `t()`. `npm test` lists anything missing.
 
 ## Start from `MailTheme`
 

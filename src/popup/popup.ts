@@ -1,5 +1,5 @@
 import { loadBranding, onBrandingChanged, saveBranding, TEXT_MAX, type Branding } from '../core/branding';
-import { LANG_SETTINGS, t, useLangSetting, type LangSetting } from '../core/i18n';
+import { joinsSentences, LANG_NAMES, LANG_SETTINGS, t, useLangSetting, type LangSetting } from '../core/i18n';
 import { loadSettings, saveSettings, themeFor, type Settings } from '../core/settings';
 import { sources } from '../sources';
 import { themes } from '../themes';
@@ -65,7 +65,7 @@ async function main() {
     });
     list.append(el('label', { class: 'check', for: 'show-pictures' }, pics, t('Show pictures without asking')));
     const language = el('select', { id: 'language' }) as HTMLSelectElement;
-    const names: Record<LangSetting, string> = { auto: t('Same as browser'), en: 'English', 'zh-TW': '繁體中文' };
+    const names: Record<LangSetting, string> = { auto: t('Same as browser'), ...LANG_NAMES };
     for (const value of LANG_SETTINGS) {
       const opt = el('option', { value }, names[value]) as HTMLOptionElement;
       opt.selected = settings.language === value;
@@ -88,8 +88,7 @@ async function main() {
         ...fill(t('Press {keys} on the site to switch between the inbox and the real page.'), {
           keys: [el('kbd', null, 'Alt'), '+', el('kbd', null, 'Shift'), '+', el('kbd', null, 'M')],
         }),
-        // Chinese sentences are not separated by a space.
-        lang === 'zh-TW' ? '' : ' ',
+        joinsSentences(lang) ? '' : ' ',
         ...fill(t('{key} shows made-up work mail instead of your feed.'), { key: [el('kbd', null, 'Esc')] }),
       ),
       el('p', { class: 'hint small' }, t('Everything runs in your browser. Nothing is sent anywhere.')),

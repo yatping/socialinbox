@@ -4,13 +4,14 @@
 //   thread=<postId>   open a conversation, e.g. p0
 //   now=<ISO time>    pin the clock, and lang=<BCP 47> the locale, for stable screenshots
 //   sample=zh         Traditional Chinese sample posts
-//   ui=zh-TW|en       interface language (default: follow the browser)
+//   ui=<lang>         interface language, e.g. zh-TW, ja, de (default: follow the browser)
 //   pictures=show     show attached pictures without asking
 //   decoy=1           start in the decoy inbox
 //   logo=demo         a made-up company logo, as if the user had uploaded one
 //   account=demo      a made-up account name and address, and the [External] tag
 import type { SourceAdapter } from '../core/adapter';
 import { DEFAULT_BRANDING } from '../core/branding';
+import { LANG_SETTINGS, type LangSetting } from '../core/i18n';
 import { PostStore } from '../core/store';
 import { Controller } from '../content/controller';
 import { themes } from '../themes';
@@ -43,7 +44,7 @@ const controller = new Controller(adapter, store, {
   enabled: true,
   themes: { preview: themeId },
   showPictures: params.get('pictures') === 'show',
-  language: params.get('ui') === 'zh-TW' ? 'zh-TW' : params.get('ui') === 'en' ? 'en' : 'auto',
+  language: LANG_SETTINGS.includes(params.get('ui') as LangSetting) ? (params.get('ui') as LangSetting) : 'auto',
 });
 store.add(samplePosts(Date.now(), params.get('sample') === 'zh' ? 'zh' : 'en'));
 const logo = params.get('logo') === 'demo' ? demoLogo() : undefined;

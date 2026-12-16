@@ -69,9 +69,10 @@ docs/             architecture, plan, how-to guides
   when the overlay is hidden.
 - **No frameworks in the content script.** Use the `h()` helper in
   `src/themes/shared/dom.ts`; bundle size matters for content scripts.
-- **Interface text goes through `t()`** from `src/core/i18n.ts`, with a
-  Traditional Chinese entry in `ZH_TW`; `test/i18n.test.ts` fails on a
-  missing one. Content (post text, names, the decoy mail) is never translated.
+- **Interface text goes through `t()`** from `src/core/i18n.ts`, with an
+  entry in every table in `src/core/locales/`; `test/i18n.test.ts` fails on
+  a missing one. Content (post text, names, the decoy mail) is never
+  translated.
 - Keep `docs/` current when behavior or structure changes.
 
 ## Adding things

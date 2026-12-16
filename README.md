@@ -50,8 +50,10 @@ Nothing leaves your browser.
 - **Your own account.** Set the name and address shown in the corner, your
   own tab title, and an "[External]" tag on subjects, on the settings page.
   These stay on your device.
-- **English or Traditional Chinese.** The interface follows your browser's
-  language, or pick one in the settings. Posts are never translated.
+- **Nine languages.** English, 繁體中文, 简体中文, 日本語, 한국어, Español,
+  Português (Brasil), Français and Deutsch. The interface follows your
+  browser's language, or pick one in the settings. Posts are never
+  translated.
 - **Infinite scroll.** Scroll to the bottom and older posts load, just as on
   the site.
 - **Private by design.** No servers, no accounts, no analytics. See the

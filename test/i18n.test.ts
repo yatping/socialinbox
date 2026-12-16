@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { resolveLang, setLang, t, tn, ZH_TW } from '../src/core/i18n';
+import { resolveLang, setLang, t, TABLES, tn } from '../src/core/i18n';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -35,23 +35,33 @@ const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort(
 afterEach(() => setLang('en'));
 
 describe('i18n', () => {
-  it('has a Traditional Chinese translation, with the same placeholders, for every interface string', () => {
-    const used = usedKeys();
+  const used = usedKeys();
+
+  it('finds the interface strings', () => {
     expect(used.size).toBeGreaterThan(100);
-    const missing = [...used].filter((k) => !ZH_TW[k]);
-    expect(missing).toEqual([]);
-    for (const k of used) expect(vars(ZH_TW[k]!), k).toEqual(vars(k));
   });
 
-  it('has no unused translations', () => {
-    const used = usedKeys();
-    expect(Object.keys(ZH_TW).filter((k) => !used.has(k))).toEqual([]);
+  describe.each(Object.entries(TABLES))('%s', (_lang, table) => {
+    it('translates every interface string, with the same placeholders', () => {
+      expect([...used].filter((k) => !table[k])).toEqual([]);
+      for (const k of used) expect(vars(table[k] ?? k), k).toEqual(vars(k));
+    });
+
+    it('has no unused translations', () => {
+      expect(Object.keys(table).filter((k) => !used.has(k))).toEqual([]);
+    });
   });
 
   it('follows the browser when set to auto', () => {
     expect(resolveLang('auto', ['zh-TW', 'en'])).toBe('zh-TW');
     expect(resolveLang('auto', ['zh-HK'])).toBe('zh-TW');
-    expect(resolveLang('auto', ['zh'])).toBe('zh-TW');
+    expect(resolveLang('auto', ['zh-Hant-HK'])).toBe('zh-TW');
+    expect(resolveLang('auto', ['zh'])).toBe('zh-CN');
+    expect(resolveLang('auto', ['zh-CN'])).toBe('zh-CN');
+    expect(resolveLang('auto', ['ja-JP'])).toBe('ja');
+    expect(resolveLang('auto', ['pt-PT'])).toBe('pt-BR');
+    expect(resolveLang('auto', ['de-AT', 'en'])).toBe('de');
+    expect(resolveLang('auto', ['it-IT'])).toBe('en');
     expect(resolveLang('auto', ['en-GB', 'zh-TW'])).toBe('en');
     expect(resolveLang('auto', [])).toBe('en');
     expect(resolveLang('en', ['zh-TW'])).toBe('en');

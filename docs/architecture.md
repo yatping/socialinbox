@@ -71,17 +71,25 @@ storage to decide it.
 
 ## Interface language
 
-`src/core/i18n.ts` holds the interface text: `t('English text')` returns the
-Traditional Chinese from `ZH_TW` when that language is on, `tn()` picks an
-English plural first, and `msg()` marks text defined in constants. The
-`language` setting is `auto` (Chinese when the browser's first language is
-any Chinese), `en` or `zh-TW`. The controller applies it before mounting a
+`src/core/i18n.ts` holds the interface text: `t('English text')` looks the
+English up in the current language's table (`src/core/locales/<lang>.ts`),
+`tn()` picks an English plural first, and `msg()` marks text defined in
+constants. Languages: English, Traditional and Simplified Chinese, Japanese,
+Korean, Spanish, Brazilian Portuguese, French and German. The `language`
+setting is `auto` or one of those. `auto` matches the browser's first
+language: Chinese by region or script (TW, HK, MO and Hant get Traditional),
+Portuguese as Brazilian, anything unknown as English. The controller applies it before mounting a
 theme and rebuilds the theme when it changes, since a theme builds its frame
 once. Dates and numbers use the browser's locale on `auto`, or the chosen
 language's. Only our own words are translated: post text, names and the
 decoy mail stay as they are. `test/i18n.test.ts` scans `src/` for every
 `t()`, `tn()` and `msg()` string and fails when one has no translation, a
 translation has different placeholders, or a translation is unused.
+
+To add a language: copy a table in `src/core/locales/`, translate it, and
+add it to `LANGS`, `LANG_NAMES` and `TABLES` in `i18n.ts` (and to
+`resolveLang` if its browser codes need mapping). Every table is bundled
+into the content script, about 9 KB (2 KB compressed) each.
 
 ## Keyboard
 
