@@ -31,6 +31,8 @@ Nothing leaves your browser.
   and videos as attachments.
 - **Two looks.** A Gmail-style layout, and an Outlook-style layout with a
   folder pane, message list and reading pane.
+- **Pictures stay hidden** until you click **Show pictures**, like images in
+  an email from an unknown sender. You can turn this off in the settings.
 - **Boss key.** Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> to switch
   between the inbox and the real site.
 - **Tab disguise.** While the inbox is showing, the tab's title and icon look

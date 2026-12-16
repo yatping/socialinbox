@@ -4,7 +4,7 @@ import type { InboxRow, ViewModel } from '../../core/theme';
 import { MailTheme, svgFavicon } from '../shared/base';
 import { h, icon } from '../shared/dom';
 import { ICONS } from '../shared/icons';
-import { avatar, body, LogoSlot } from '../shared/parts';
+import { avatar, body, hasPictures, LogoSlot, picturesBanner } from '../shared/parts';
 import { styles } from './styles';
 
 const FAVICON = svgFavicon(
@@ -27,6 +27,7 @@ export class OutlookStyleTheme extends MailTheme {
   private listHead!: HTMLElement;
   private shownThread?: string;
   private shownCount = 0;
+  private shownHidden = true;
 
   override documentTitle(vm: ViewModel): string {
     return `Mail - Inbox${vm.unreadCount ? ` (${vm.unreadCount})` : ''}`;
@@ -222,11 +223,17 @@ export class OutlookStyleTheme extends MailTheme {
     }
     const posts = vm.thread.length ? vm.thread : [root];
     // Only rebuild when the thread changes, so the reading pane keeps its scroll.
-    if (this.shownThread === root.conversationId && this.shownCount === posts.length) return;
+    if (
+      this.shownThread === root.conversationId &&
+      this.shownCount === posts.length &&
+      this.shownHidden === vm.picturesHidden
+    )
+      return;
     const sameThread = this.shownThread === root.conversationId;
     const keep = this.reading.scrollTop;
     this.shownThread = root.conversationId;
     this.shownCount = posts.length;
+    this.shownHidden = vm.picturesHidden;
     this.reading.replaceChildren(
       h(
         'div',
@@ -239,12 +246,13 @@ export class OutlookStyleTheme extends MailTheme {
         ),
         h('button', { class: 'icon-btn', title: 'Close', on: { click: () => this.actions.back() } }, icon(ICONS.back)),
       ),
-      ...posts.map((p) => this.message(p, root)),
+      ...(vm.picturesHidden && hasPictures(posts) ? [picturesBanner('pics', () => this.actions.showPictures())] : []),
+      ...posts.map((p) => this.message(p, root, vm.picturesHidden)),
     );
     this.reading.scrollTop = sameThread ? keep : 0;
   }
 
-  private message(p: Post, root: Post): HTMLElement {
+  private message(p: Post, root: Post, hidePictures: boolean): HTMLElement {
     return h(
       'article',
       { class: 'card' },
@@ -283,7 +291,7 @@ export class OutlookStyleTheme extends MailTheme {
       h(
         'div',
         { class: 'card-body' },
-        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }),
+        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures),
       ),
     );
   }

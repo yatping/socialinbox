@@ -26,12 +26,20 @@ function vm(over: Partial<ViewModel> = {}): ViewModel {
     thread: [],
     loading: false,
     unreadCount: 1,
+    picturesHidden: false,
     ...over,
   };
 }
 
 function actions(): ViewActions {
-  return { openPost: vi.fn(), back: vi.fn(), loadMore: vi.fn(), showOriginal: vi.fn(), refresh: vi.fn() };
+  return {
+    openPost: vi.fn(),
+    back: vi.fn(),
+    loadMore: vi.fn(),
+    showOriginal: vi.fn(),
+    refresh: vi.fn(),
+    showPictures: vi.fn(),
+  };
 }
 
 describe.each(Object.entries(themes))('theme %s', (_id, { create }) => {
@@ -79,5 +87,22 @@ describe.each(Object.entries(themes))('theme %s', (_id, { create }) => {
     expect(root.querySelector('.stats')?.textContent).toBe('12 likes · 3 replies');
     theme.unmount();
     expect(root.childNodes).toHaveLength(0);
+  });
+
+  it('hides pictures behind a banner without creating any <img> for them', () => {
+    const host = document.createElement('div');
+    const root = host.attachShadow({ mode: 'open' });
+    const theme = create();
+    const act = actions();
+    theme.mount(root, act);
+    const posts = vm().inbox.map((r) => r.post);
+    theme.update(vm({ view: 'thread', thread: posts, threadRoot: posts[0], picturesHidden: true }));
+    expect(root.querySelector('img[src="https://img/1.jpg"]')).toBeNull();
+    expect(root.textContent).toContain('IMG_0001.jpg');
+    (root.querySelector('.pics-btn') as HTMLElement).click();
+    expect(act.showPictures).toHaveBeenCalledOnce();
+    theme.update(vm({ view: 'thread', thread: posts, threadRoot: posts[0], picturesHidden: false }));
+    expect(root.querySelector('img[src="https://img/1.jpg"]')).not.toBeNull();
+    expect(root.querySelector('.pics')).toBeNull();
   });
 });

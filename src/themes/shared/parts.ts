@@ -17,23 +17,49 @@ export function avatar(author: Author, cls = 'avatar'): HTMLElement {
   return img;
 }
 
-/** Post body: text, a forwarded-message block for quotes, attachments and a quiet stats line. */
-export function body(
-  post: Post,
-  cls: { text: string; quote: string; attachments: string; stats?: string },
-): HTMLElement {
+interface BodyClasses {
+  text: string;
+  quote: string;
+  attachments: string;
+  stats?: string;
+}
+
+/**
+ * Post body: text, a forwarded-message block for quotes, attachments and a
+ * quiet stats line. With `hidePictures`, attachments are listed by name only.
+ */
+export function body(post: Post, cls: BodyClasses, hidePictures = false): HTMLElement {
   const stats = cls.stats ? statsOf(post.metrics) : '';
   return h(
     'div',
     null,
     post.text ? h('div', { class: cls.text }, richText(post.text)) : null,
-    post.quoted ? quoteBlock(post.quoted, cls) : null,
-    post.media.length ? attachments(post.media, cls.attachments) : null,
+    post.quoted ? quoteBlock(post.quoted, cls, hidePictures) : null,
+    post.media.length ? attachments(post.media, cls.attachments, hidePictures) : null,
     stats ? h('div', { class: cls.stats }, stats) : null,
   );
 }
 
-function quoteBlock(q: Post, cls: { text: string; quote: string; attachments: string }): HTMLElement {
+/** True when any post (or a post it quotes) has attachments. */
+export function hasPictures(posts: Post[]): boolean {
+  return posts.some((p) => p.media.length > 0 || (p.quoted?.media.length ?? 0) > 0);
+}
+
+/**
+ * The "pictures are hidden" notice mail clients show for remote images.
+ * `cls` is the banner's class; its button gets `${cls}-btn`.
+ */
+export function picturesBanner(cls: string, onShow: () => void): HTMLElement {
+  return h(
+    'div',
+    { class: cls, role: 'status' },
+    icon(ICONS.image, 'icon small'),
+    h('span', null, 'Pictures in this conversation are hidden.'),
+    h('button', { class: `${cls}-btn`, type: 'button', on: { click: onShow } }, 'Show pictures'),
+  );
+}
+
+function quoteBlock(q: Post, cls: BodyClasses, hidePictures: boolean): HTMLElement {
   return h(
     'div',
     { class: cls.quote },
@@ -42,22 +68,35 @@ function quoteBlock(q: Post, cls: { text: string; quote: string; attachments: st
     h('div', null, `Date: ${new Date(q.createdAt).toLocaleString()}`),
     h('br'),
     q.text ? h('div', { class: cls.text }, richText(q.text)) : null,
-    q.media.length ? attachments(q.media, cls.attachments) : null,
+    q.media.length ? attachments(q.media, cls.attachments, hidePictures) : null,
   );
 }
 
-export function attachments(media: Media[], cls: string): HTMLElement {
+/**
+ * Attachment tiles. Hidden tiles have no `<img>` at all, so nothing is drawn
+ * (or fetched) until the user asks for pictures.
+ */
+export function attachments(media: Media[], cls: string, hidden = false): HTMLElement {
   return h(
     'div',
     { class: cls },
-    media.map((m, i) =>
-      h(
+    media.map((m, i) => {
+      const name = h('span', { class: `${cls}-name` }, icon(ICONS.image, 'icon small'), fileName(m, i));
+      if (hidden) {
+        return h(
+          'span',
+          { class: `${cls}-item ${cls}-hidden`, title: fileName(m, i) },
+          h('span', { class: `${cls}-blank` }, icon(ICONS.image, 'icon big')),
+          name,
+        );
+      }
+      return h(
         'a',
         { class: `${cls}-item`, href: m.url, target: '_blank', rel: 'noopener noreferrer', title: m.alt ?? '' },
         h('img', { src: m.url, alt: m.alt ?? '', referrerpolicy: 'no-referrer', loading: 'lazy' }),
-        h('span', { class: `${cls}-name` }, icon(ICONS.image, 'icon small'), fileName(m, i)),
-      ),
-    ),
+        name,
+      );
+    }),
   );
 }
 

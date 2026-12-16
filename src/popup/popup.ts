@@ -53,6 +53,13 @@ async function main() {
       });
       list.append(el('div', { class: 'row' }, el('label', { for: select.id }, source.name), select));
     }
+    const pics = el('input', { type: 'checkbox', id: 'show-pictures' }) as HTMLInputElement;
+    pics.checked = settings.showPictures;
+    pics.addEventListener('change', async () => {
+      settings = { ...settings, showPictures: pics.checked };
+      await saveSettings({ showPictures: settings.showPictures });
+    });
+    list.append(el('label', { class: 'check', for: 'show-pictures' }, pics, 'Show pictures without asking'));
     app.append(list);
     app.append(logoSection());
 

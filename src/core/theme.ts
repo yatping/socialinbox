@@ -21,6 +21,8 @@ export interface ViewModel {
   unreadCount: number;
   /** The user's own logo (PNG data URL), shown in place of the theme's default mark. */
   logoUrl?: string;
+  /** True when the open conversation's pictures are hidden behind "Show pictures". */
+  picturesHidden: boolean;
 }
 
 export interface ViewActions {
@@ -30,6 +32,8 @@ export interface ViewActions {
   /** Show the real site (the boss key in reverse), optionally at a post. */
   showOriginal(post?: Post): void;
   refresh(): void;
+  /** Show the pictures in the open conversation. */
+  showPictures(): void;
 }
 
 /** One look. See docs/adding-a-theme.md. */

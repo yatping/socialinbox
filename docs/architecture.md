@@ -59,6 +59,16 @@ the site's back/forward navigation.
 `src/sources/captures.ts` lists capture specs, `src/themes/index.ts` lists
 themes. The popup builds its menus from them.
 
+## Pictures
+
+Attachments are hidden by default, like remote images in a mail client.
+`ViewModel.picturesHidden` tells the theme to draw attachment tiles without
+an `<img>` (so nothing is drawn or fetched) and to show the
+`picturesBanner` from `shared/parts.ts`. Its button calls
+`ViewActions.showPictures()`, which reveals the open conversation's pictures
+until the page reloads. The "Show pictures without asking" setting turns
+hiding off.
+
 ## Why an overlay instead of restyling the site
 
 Social sites ship obfuscated, frequently changing class names. Restyling
@@ -82,8 +92,8 @@ announces it is ready.
 
 ## Settings
 
-Stored in `chrome.storage.sync`: whether the disguise is enabled and which
-theme each source uses. The popup edits them; the controller listens for
+Stored in `chrome.storage.sync`: whether the disguise is enabled, which
+theme each source uses, and whether attached pictures show without asking. The popup edits them; the controller listens for
 changes and swaps themes live.
 
 The user's own logo (`src/core/branding.ts`) is kept in `chrome.storage.local`,

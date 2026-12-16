@@ -4,7 +4,7 @@ import type { InboxRow, ViewModel } from '../../core/theme';
 import { MailTheme, svgFavicon } from '../shared/base';
 import { h, icon } from '../shared/dom';
 import { ICONS } from '../shared/icons';
-import { avatar, body, LogoSlot } from '../shared/parts';
+import { avatar, body, hasPictures, LogoSlot, picturesBanner } from '../shared/parts';
 import { styles } from './styles';
 
 const FAVICON = svgFavicon(
@@ -218,7 +218,8 @@ export class GmailStyleTheme extends MailTheme {
         'div',
         { class: 'thread' },
         h('h2', { class: 'thread-subject' }, root ? subjectOf(root) : '', h('span', { class: 'tag' }, 'Inbox')),
-        posts.map((p) => this.message(p)),
+        vm.picturesHidden && hasPictures(posts) ? picturesBanner('pics', () => this.actions.showPictures()) : null,
+        posts.map((p) => this.message(p, vm.picturesHidden)),
         h(
           'div',
           { class: 'reply-bar' },
@@ -239,7 +240,7 @@ export class GmailStyleTheme extends MailTheme {
     );
   }
 
-  private message(p: Post): HTMLElement {
+  private message(p: Post, hidePictures: boolean): HTMLElement {
     return h(
       'article',
       { class: 'msg' },
@@ -264,7 +265,7 @@ export class GmailStyleTheme extends MailTheme {
           p.repostedBy ? `via ${p.repostedBy.name}` : 'to me',
           icon(ICONS.chevronDown, 'icon small'),
         ),
-        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }),
+        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures),
       ),
     );
   }

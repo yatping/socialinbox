@@ -102,6 +102,12 @@ a { color: #0f6cbd; }
 .atts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .atts-item { width: 200px; border: 1px solid #e0e0e0; border-radius: 4px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: #242424; }
 .atts-item img { height: 110px; width: 100%; object-fit: cover; background: #f5f5f5; }
+.atts-hidden { cursor: default; }
+.atts-blank { height: 110px; display: grid; place-items: center; background: #f5f5f5; }
+.atts-blank .icon.big { width: 40px; height: 40px; fill: #c7c7c7; }
+.pics { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px; background: #fff4ce; border: 1px solid #f9e2a6; border-radius: 4px; font-size: 13px; color: #242424; }
+.pics-btn { color: #0f6cbd; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.pics-btn:hover { background: rgba(15,108,189,.08); }
 .atts-name { height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 12px; }
 .atts-name .icon { fill: #0f6cbd; }
 

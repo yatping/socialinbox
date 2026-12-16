@@ -100,6 +100,12 @@ a { color: #0b57d0; }
 .atts { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #f1f3f4; }
 .atts-item { width: 180px; height: 120px; border: 1px solid #dadce0; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; text-decoration: none; color: #1f1f1f; }
 .atts-item img { flex: 1; min-height: 0; object-fit: cover; width: 100%; background: #f1f3f4; }
+.atts-hidden { cursor: default; }
+.atts-blank { flex: 1; min-height: 0; display: grid; place-items: center; background: #f1f3f4; }
+.atts-blank .icon { width: 40px; height: 40px; fill: #c4c7c5; }
+.pics { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 10px 14px; background: #f6f8fc; border-radius: 8px; font-size: 13px; color: #444746; }
+.pics-btn { color: #0b57d0; font-weight: 500; padding: 4px 8px; border-radius: 4px; }
+.pics-btn:hover { background: rgba(11,87,208,.08); }
 .atts-name { height: 32px; display: flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 12px; background: #f6f8fc; }
 .reply-bar { display: flex; gap: 12px; padding-top: 24px; }
 .pill { height: 36px; padding: 0 20px 0 16px; border: 1px solid #747775; border-radius: 18px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; color: #444746; }

@@ -2,6 +2,8 @@ export interface Settings {
   enabled: boolean;
   /** Theme id per source id. */
   themes: Record<string, string>;
+  /** Show attached pictures without asking. Off by default, so nothing eye-catching appears by surprise. */
+  showPictures: boolean;
 }
 
 export const DEFAULT_THEME = 'gmail-style';
@@ -9,6 +11,7 @@ export const DEFAULT_THEME = 'gmail-style';
 export const DEFAULT_SETTINGS: Settings = {
   enabled: true,
   themes: {},
+  showPictures: false,
 };
 
 export function themeFor(settings: Settings, sourceId: string): string {
@@ -34,5 +37,6 @@ export function normalize(raw: Record<string, unknown>): Settings {
   return {
     enabled: typeof raw.enabled === 'boolean' ? raw.enabled : DEFAULT_SETTINGS.enabled,
     themes: typeof raw.themes === 'object' && raw.themes !== null ? (raw.themes as Record<string, string>) : {},
+    showPictures: typeof raw.showPictures === 'boolean' ? raw.showPictures : DEFAULT_SETTINGS.showPictures,
   };
 }

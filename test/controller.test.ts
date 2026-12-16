@@ -97,9 +97,22 @@ describe('Controller', () => {
     expect(document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href).not.toBe(icon);
   });
 
+  it('hides pictures until asked, then shows them for that conversation', async () => {
+    const { store, shadow, controller } = setup();
+    const media = [{ type: 'image' as const, url: 'https://img/p.jpg' }];
+    store.add([{ post: makePost({ id: '1', conversationId: 'c1', media }), origin: 'timeline' }]);
+    await frame();
+    (shadow()!.querySelector('[role="listitem"]') as HTMLElement).click();
+    expect(shadow()!.querySelector('img[src="https://img/p.jpg"]')).toBeNull();
+    (shadow()!.querySelector('.pics-btn') as HTMLElement).click();
+    expect(shadow()!.querySelector('img[src="https://img/p.jpg"]')).not.toBeNull();
+    controller.setSettings({ ...DEFAULT_SETTINGS, showPictures: true });
+    expect(shadow()!.querySelector('.pics-btn')).toBeNull();
+  });
+
   it('turns off when disabled in settings', async () => {
     const { controller, shadow } = setup();
-    controller.setSettings({ enabled: false, themes: {} });
+    controller.setSettings({ ...DEFAULT_SETTINGS, enabled: false });
     expect(shadow()).toBeUndefined();
   });
 });

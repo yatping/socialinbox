@@ -24,6 +24,8 @@ export class Controller {
   private view: ViewModel['view'] = 'inbox';
   private threadPostId?: string;
   private read = loadRead();
+  /** Conversations whose pictures the user chose to show, for this page's lifetime. */
+  private revealed = new Set<string>();
   private frame = 0;
   private disguise: TabDisguise;
   private gotData = false;
@@ -76,6 +78,7 @@ export class Controller {
   setSettings(settings: Settings): void {
     this.settings = settings;
     this.apply();
+    this.render();
   }
 
   /** Mount, unmount or swap the theme to match settings and the boss key. */
@@ -161,6 +164,7 @@ export class Controller {
       loading: !this.gotData || (this.settling() && (this.view === 'thread' ? !root : !inbox.length)),
       unreadCount: inbox.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
+      picturesHidden: !this.settings.showPictures && !(root && this.revealed.has(root.conversationId)),
     };
   }
 
@@ -202,6 +206,12 @@ export class Controller {
     loadMore: () => this.adapter.loadMore(),
     showOriginal: () => this.setVisible(false),
     refresh: () => location.reload(),
+    showPictures: () => {
+      const root = this.threadPostId ? this.store.get(this.threadPostId) : undefined;
+      if (!root) return;
+      this.revealed.add(root.conversationId);
+      this.render();
+    },
   };
 
   private setVisible(v: boolean): void {

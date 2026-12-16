@@ -42,7 +42,7 @@ the requests their users file. Each step is one commit.
 
 | #   | Step                                                                                                                                              | Status |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 11  | Hide pictures: attachments are not loaded until "Show pictures" (per conversation, or a setting to always show)                                   | todo   |
+| 11  | Hide pictures: attachments are not loaded until "Show pictures" (per conversation, or a setting to always show)                                   | done   |
 | 12  | Decoy inbox: <kbd>Esc</kbd> swaps the feed for made-up work mail in the same theme, and back                                                      | todo   |
 | 13  | Keyboard navigation: <kbd>j</kbd>/<kbd>k</kbd>, arrows, <kbd>Enter</kbd>/<kbd>o</kbd>, <kbd>u</kbd>, and site shortcuts blocked under the overlay | todo   |
 | 14  | Search box filters the loaded posts by author, handle and text; <kbd>/</kbd> focuses it                                                           | todo   |
