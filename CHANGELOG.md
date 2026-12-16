@@ -6,6 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-16
+
+### Added
+
+- A third look, Code review: every conversation is a pull request waiting
+  for review, and replies are review comments.
+- Pictures stay hidden until you choose to show them, per conversation (or
+  press Space). A setting shows them always.
+- A full-size picture viewer; arrow keys step through a conversation's
+  pictures.
+- Press Esc to swap the feed for a decoy inbox of made-up work mail, and
+  again to come back. It survives a page reload.
+- Keyboard navigation: j/k to move, Enter or o to open, u to go back, / to
+  search. The site's own shortcuts are blocked while the inbox shows.
+- A search box that filters the loaded posts by text, name or handle.
+- Set the account name, email address and tab title shown in the inbox, and
+  add an [External] tag to subjects.
+- The interface in nine languages: English, Traditional and Simplified
+  Chinese, Japanese, Korean, Spanish, Brazilian Portuguese, French and
+  German. It follows the browser, or pick one in the settings. Posts are
+  never translated.
+
+### Fixed
+
+- The real page no longer flashes before the inbox appears on load.
+- A reloaded page says Loading instead of looking empty while the site
+  settles.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
