@@ -36,6 +36,8 @@ Nothing leaves your browser.
 - **Decoy inbox.** Press <kbd>Esc</kbd> and the feed is replaced by made-up
   work mail (IT notices, meeting updates) in the same look. Press it again to
   come back.
+- **Search.** The search box filters the loaded posts by words, people
+  (`@handle`) and replies. Press <kbd>/</kbd> to jump to it.
 - **Boss key.** Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> to switch
   between the inbox and the real site.
 - **Tab disguise.** While the inbox is showing, the tab's title and icon look
@@ -104,7 +106,7 @@ usual. The page opens as an inbox.
   again to bring the feed back. It stays up if the page reloads.
 - Keyboard: <kbd>j</kbd>/<kbd>k</kbd> (or <kbd>↓</kbd>/<kbd>↑</kbd>) move
   between conversations, <kbd>Enter</kbd> or <kbd>o</kbd> opens one,
-  <kbd>u</kbd> goes back to the inbox and <kbd>Space</kbd> shows or hides a
+  <kbd>u</kbd> goes back to the inbox, <kbd>/</kbd> searches and <kbd>Space</kbd> shows or hides a
   conversation's pictures. Inside a conversation, <kbd>j</kbd>/<kbd>k</kbd>
   open the next or previous one. The site's own shortcuts are off while the
   inbox is showing.

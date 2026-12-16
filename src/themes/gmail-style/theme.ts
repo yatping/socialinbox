@@ -49,9 +49,14 @@ export class GmailStyleTheme extends MailTheme {
         h('div', { class: 'brand' }, iconBtn(ICONS.menu, 'Main menu'), this.logo.el),
         h(
           'label',
-          { class: 'search' },
+          { class: 'search', role: 'search' },
           icon(ICONS.search),
-          h('input', { type: 'text', placeholder: 'Search mail', 'aria-label': 'Search mail' }),
+          h('input', {
+            type: 'text',
+            placeholder: 'Search mail',
+            'aria-label': 'Search mail',
+            on: { input: (e) => this.actions.search((e.target as HTMLInputElement).value) },
+          }),
           icon(ICONS.tune),
         ),
         h(
@@ -123,8 +128,10 @@ export class GmailStyleTheme extends MailTheme {
       ].map(([name, path], i) => h('div', { class: `tab${i === 0 ? ' active' : ''}` }, icon(path!), name!)),
     );
     if (vm.loading && !vm.inbox.length) return h('div', null, toolbar, tabs, h('div', { class: 'empty' }, 'Loading…'));
-    if (!vm.inbox.length)
-      return h('div', null, toolbar, tabs, h('div', { class: 'empty' }, 'Your Primary tab is empty.'));
+    if (!vm.inbox.length) {
+      const empty = vm.query ? 'No messages matched your search.' : 'Your Primary tab is empty.';
+      return h('div', null, toolbar, tabs, h('div', { class: 'empty' }, empty));
+    }
     return h(
       'div',
       null,

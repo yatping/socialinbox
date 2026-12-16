@@ -202,6 +202,48 @@ describe('Controller', () => {
     document.removeEventListener('keydown', site);
   });
 
+  it('search filters the inbox, matches replies, and / focuses the box', async () => {
+    const { store, shadow, adapter } = setup();
+    store.add([
+      { post: makePost({ id: '1', text: 'Sunrise hike', conversationId: 'c1' }), origin: 'timeline' },
+      { post: makePost({ id: '2', text: 'Budget notes', conversationId: 'c2' }), origin: 'timeline' },
+      { post: makePost({ id: '3', text: 'Which trail?', conversationId: 'c1' }), origin: 'thread' },
+    ]);
+    await frame();
+    const input = shadow()!.querySelector<HTMLInputElement>('[role="search"] input')!;
+    expect(press('/').defaultPrevented).toBe(true);
+    expect(shadow()!.activeElement).toBe(input);
+    const type = (v: string) => {
+      input.value = v;
+      input.dispatchEvent(new Event('input'));
+    };
+    type('trail');
+    let rows = shadow()!.querySelectorAll('[role="listitem"]');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.textContent).toContain('Sunrise hike');
+    expect(document.title).toBe('Inbox (2) - Mail');
+    vi.mocked(adapter.loadMore).mockClear();
+    type('nothing like this');
+    expect(shadow()!.textContent).toContain('No messages matched');
+    await frame();
+    expect(adapter.loadMore).not.toHaveBeenCalled();
+    type('');
+    rows = shadow()!.querySelectorAll('[role="listitem"]');
+    expect(rows).toHaveLength(2);
+  });
+
+  it('clears the search when the decoy comes up', async () => {
+    const { store, shadow } = setup();
+    store.add([{ post: makePost({ id: '1', text: 'Sunrise hike' }), origin: 'timeline' }]);
+    await frame();
+    const input = shadow()!.querySelector<HTMLInputElement>('[role="search"] input')!;
+    input.value = 'hike';
+    input.dispatchEvent(new Event('input'));
+    escKey();
+    expect(input.value).toBe('');
+    expect(shadow()!.querySelectorAll('[role="listitem"]').length).toBeGreaterThan(5);
+  });
+
   it('turns off when disabled in settings', async () => {
     const { controller, shadow } = setup();
     controller.setSettings({ ...DEFAULT_SETTINGS, enabled: false });

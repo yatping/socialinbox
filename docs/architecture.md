@@ -68,6 +68,16 @@ it into view when it moves. While the overlay is up, keys aimed at the hidden
 page never reach the site's own handlers, so a stray key cannot like or reply
 to a post underneath.
 
+## Search
+
+Themes call `ViewActions.search(text)` from their search box; the controller
+keeps the query and puts only matching rows in `ViewModel.inbox`
+(`src/core/search.ts`: every word must appear in a post of the conversation,
+its author or a quoted post). The unread count ignores the filter, and
+`MailTheme` does not load more posts on its own while a search is active.
+<kbd>/</kbd> focuses the input inside the theme's `role="search"` element,
+so a theme's search box must use that role.
+
 ## Decoy inbox
 
 <kbd>Esc</kbd> makes the controller build its `ViewModel` from

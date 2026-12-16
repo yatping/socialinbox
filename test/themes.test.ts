@@ -27,6 +27,7 @@ function vm(over: Partial<ViewModel> = {}): ViewModel {
     loading: false,
     unreadCount: 1,
     picturesHidden: false,
+    query: '',
     ...over,
   };
 }
@@ -39,6 +40,7 @@ function actions(): ViewActions {
     showOriginal: vi.fn(),
     refresh: vi.fn(),
     showPictures: vi.fn(),
+    search: vi.fn(),
   };
 }
 

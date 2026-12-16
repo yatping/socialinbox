@@ -25,8 +25,15 @@ site, so every theme works with every source.
 - `cursorId`: the conversation under the keyboard cursor. Mark its row with
   `aria-current="true"` and a visible style; `MailTheme` scrolls it into view.
 
+- `query`: the search text. When `inbox` is empty and `query` is set, say
+  that nothing matched rather than that the inbox is empty.
+
+Put the search box's `<input>` inside an element with `role="search"` and
+call `search(input.value)` on every `input` event; <kbd>/</kbd> finds it by
+that role.
+
 `ViewActions` is how the theme asks for things: `openPost`, `back`,
-`loadMore`, `showOriginal`, `refresh`, `showPictures`. The decoy inbox (Esc)
+`loadMore`, `showOriginal`, `refresh`, `showPictures`, `search`. The decoy inbox (Esc)
 needs nothing from a theme: it arrives as an ordinary `ViewModel`.
 
 ## Start from `MailTheme`

@@ -64,9 +64,14 @@ export class OutlookStyleTheme extends MailTheme {
         this.logo.el,
         h(
           'label',
-          { class: 'search' },
+          { class: 'search', role: 'search' },
           icon(ICONS.search),
-          h('input', { type: 'text', placeholder: 'Search', 'aria-label': 'Search' }),
+          h('input', {
+            type: 'text',
+            placeholder: 'Search',
+            'aria-label': 'Search',
+            on: { input: (e) => this.actions.search((e.target as HTMLInputElement).value) },
+          }),
         ),
         h(
           'div',
@@ -146,7 +151,13 @@ export class OutlookStyleTheme extends MailTheme {
 
   protected renderInbox(vm: ViewModel): Node {
     if (vm.loading && !vm.inbox.length) return h('div', { class: 'empty' }, 'Loading…');
-    if (!vm.inbox.length) return h('div', { class: 'empty' }, "You're all caught up.");
+    if (!vm.inbox.length) {
+      return h(
+        'div',
+        { class: 'empty' },
+        vm.query ? 'We didn’t find anything. Try other words.' : "You're all caught up.",
+      );
+    }
     const selected = vm.view === 'thread' ? vm.threadRoot?.conversationId : undefined;
     return h(
       'div',

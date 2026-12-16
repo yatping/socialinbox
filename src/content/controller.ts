@@ -2,6 +2,7 @@ import type { SourceAdapter } from '../core/adapter';
 import { DEFAULT_BRANDING, type Branding } from '../core/branding';
 import { DECOY_UNREAD, decoyPosts } from '../core/decoy';
 import type { Post } from '../core/model';
+import { matches } from '../core/search';
 import { themeFor, type Settings } from '../core/settings';
 import type { PostStore } from '../core/store';
 import type { InboxRow, Theme, ViewActions, ViewModel } from '../core/theme';
@@ -31,6 +32,8 @@ export class Controller {
   private decoy?: Decoy;
   /** Conversation id under the keyboard cursor. */
   private cursor?: string;
+  /** Search box text. */
+  private query = '';
   private frame = 0;
   private disguise: TabDisguise;
   private gotData = false;
@@ -101,6 +104,7 @@ export class Controller {
     this.ensureHost();
     this.theme = themes[id]!.create();
     this.themeId = id;
+    this.query = '';
     this.theme.mount(this.shadow!, this.actions);
     this.render();
   }
@@ -160,7 +164,11 @@ export class Controller {
 
   private viewModel(): ViewModel {
     if (this.decoy) return this.decoyViewModel(this.decoy);
-    const inbox = this.rows();
+    const all = this.rows();
+    const q = this.query;
+    const inbox = q
+      ? all.filter((r) => this.store.conversation(r.post.conversationId).some((p) => matches(p, q)))
+      : all;
     const root = this.threadPostId ? this.store.get(this.threadPostId) : undefined;
     return {
       sourceName: this.adapter.name,
@@ -168,16 +176,17 @@ export class Controller {
       inbox,
       thread: root ? this.store.conversation(root.conversationId) : [],
       threadRoot: root,
-      loading: !this.gotData || (this.settling() && (this.view === 'thread' ? !root : !inbox.length)),
-      unreadCount: inbox.filter((r) => r.unread).length,
+      loading: !this.gotData || (this.settling() && (this.view === 'thread' ? !root : !all.length)),
+      unreadCount: all.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
       picturesHidden: !this.settings.showPictures && !(root && this.revealed.has(root.conversationId)),
       cursorId: this.cursor,
+      query: q,
     };
   }
 
   private decoyViewModel(d: Decoy): ViewModel {
-    const inbox = d.posts.map((post, i) => ({
+    const all = d.posts.map((post, i) => ({
       post,
       count: 1,
       unread: i < DECOY_UNREAD && !d.read.has(post.id),
@@ -186,14 +195,15 @@ export class Controller {
     return {
       sourceName: 'Mail',
       view: root ? 'thread' : 'inbox',
-      inbox,
+      inbox: all.filter((r) => matches(r.post, this.query)),
       thread: root ? [root] : [],
       threadRoot: root,
       loading: false,
-      unreadCount: inbox.filter((r) => r.unread).length,
+      unreadCount: all.filter((r) => r.unread).length,
       logoUrl: this.branding.logo,
       picturesHidden: true,
       cursorId: this.cursor,
+      query: this.query,
     };
   }
 
@@ -201,8 +211,20 @@ export class Controller {
   private toggleDecoy(): void {
     this.decoy = this.decoy ? undefined : newDecoy();
     this.cursor = undefined;
+    // What was typed in the search box would give the game away.
+    this.query = '';
+    const input = this.searchInput();
+    if (input) {
+      input.value = '';
+      input.blur();
+    }
     saveFlag(DECOY_KEY, !!this.decoy);
     this.render();
+  }
+
+  /** The theme's search box: by convention, the input inside its `role="search"` element. */
+  private searchInput(): HTMLInputElement | null {
+    return this.shadow?.querySelector<HTMLInputElement>('[role="search"] input') ?? null;
   }
 
   private settling(): boolean {
@@ -268,6 +290,16 @@ export class Controller {
       this.revealed.add(root.conversationId);
       this.render();
     },
+    search: (query: string) => {
+      const q = query.trim();
+      if (q === this.query) return;
+      this.query = q;
+      this.cursor = undefined;
+      // Results show in the inbox; leave an open conversation to see them.
+      const open = this.decoy ? !!this.decoy.openId : this.view === 'thread';
+      if (q && open) this.actions.back();
+      else this.render();
+    },
   };
 
   private setVisible(v: boolean): void {
@@ -321,6 +353,12 @@ export class Controller {
         const row = vm.inbox.find((r) => r.post.conversationId === this.cursor);
         if (row) this.actions.openPost(row.post);
         return !!row;
+      }
+      case '/': {
+        const input = this.searchInput();
+        input?.focus();
+        input?.select();
+        return !!input;
       }
       case 'u':
         if (!thread) return false;

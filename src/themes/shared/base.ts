@@ -84,7 +84,8 @@ export abstract class MailTheme implements Theme {
     this.lastCursor = vm.cursorId;
     this.wantMore = true;
     // If the list does not fill the screen yet, ask for more right away.
-    if ((this.splitView || vm.view === 'inbox') && !vm.loading) queueMicrotask(this.onScroll);
+    // Not while searching: a short list of matches would load the feed forever.
+    if ((this.splitView || vm.view === 'inbox') && !vm.loading && !vm.query) queueMicrotask(this.onScroll);
   }
 
   unmount(): void {

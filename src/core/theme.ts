@@ -25,6 +25,8 @@ export interface ViewModel {
   picturesHidden: boolean;
   /** The conversation the keyboard cursor is on (j/k), if any. Themes mark that row with aria-current. */
   cursorId?: string;
+  /** The search box's text; `inbox` holds only the matching rows. */
+  query: string;
 }
 
 export interface ViewActions {
@@ -36,6 +38,8 @@ export interface ViewActions {
   refresh(): void;
   /** Show the pictures in the open conversation. */
   showPictures(): void;
+  /** Filter the inbox. Themes call this as the user types in their search box. */
+  search(query: string): void;
 }
 
 /** One look. See docs/adding-a-theme.md. */
