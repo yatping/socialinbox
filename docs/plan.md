@@ -35,10 +35,31 @@ Each step is one commit.
 | 9   | Threads source adapter + fixtures + tests                                            | done   |
 | 10  | Docs: adding a source, adding a theme, development guide                             | done   |
 
+## Next (v0.2)
+
+Gaps found by comparing with other "social feed as email" extensions and
+the requests their users file. Each step is one commit.
+
+| #   | Step                                                                                                                                              | Status |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 11  | Hide pictures: attachments are not loaded until "Show pictures" (per conversation, or a setting to always show)                                   | todo   |
+| 12  | Decoy inbox: <kbd>Esc</kbd> swaps the feed for made-up work mail in the same theme, and back                                                      | todo   |
+| 13  | Keyboard navigation: <kbd>j</kbd>/<kbd>k</kbd>, arrows, <kbd>Enter</kbd>/<kbd>o</kbd>, <kbd>u</kbd>, and site shortcuts blocked under the overlay | todo   |
+| 14  | Search box filters the loaded posts by author, handle and text; <kbd>/</kbd> focuses it                                                           | todo   |
+| 15  | Disguise settings: account name/email, custom tab title, an "[External]" subject prefix (in `chrome.storage.local`)                               | todo   |
+| 16  | Full-size picture viewer with <kbd>←</kbd>/<kbd>→</kbd>                                                                                           | todo   |
+| 17  | Interface in Traditional Chinese as well as English, following the browser's language                                                             | todo   |
+| 18  | Code-review theme: the feed as a list of pull requests waiting for review (no third-party branding)                                               | todo   |
+| 19  | Check whether the real page flashes before the overlay mounts on a hard reload; hide it synchronously if so                                       | todo   |
+
+Not planned: sorting the inbox or grouping it by date, since the inbox keeps
+the site's order (see `architecture.md`).
+
 ## Later
 
-- Actions (like, reply) routed to the site's own controls.
+- Actions (like, repost, reply) routed to the site's own controls.
+- Direct messages as conversations in their own folder.
 - Folder mapping (e.g. "Following" vs "For you" as folders).
-- Search box filtering the loaded posts.
 - Firefox Add-ons listing (the Chrome Web Store listing is live).
+- A userscript build for browsers where extensions cannot be installed.
 - More sources (Bluesky, Mastodon, Reddit) and themes.
