@@ -60,6 +60,5 @@ the site's order (see `architecture.md`).
 - Actions (like, repost, reply) routed to the site's own controls.
 - Direct messages as conversations in their own folder.
 - Folder mapping (e.g. "Following" vs "For you" as folders).
-- Firefox Add-ons listing (the Chrome Web Store listing is live).
 - A userscript build for browsers where extensions cannot be installed.
 - More sources (Bluesky, Mastodon, Reddit) and themes.
