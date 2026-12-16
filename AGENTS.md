@@ -63,9 +63,10 @@ docs/             architecture, plan, how-to guides
 - **Privacy.** Nothing may leave the browser. Do not add network calls,
   analytics, remote code or new host permissions without discussing it.
 - **Render through the Shadow DOM** so page CSS cannot leak in and ours
-  cannot leak out. Do not modify the real site's DOM beyond the overlay host
-  and the tab disguise (title, one favicon `<link>`, hidden root scrollbar),
-  and undo all of it when the overlay is hidden.
+  cannot leak out. Do not modify the real site's DOM beyond the overlay host,
+  the blank start-up cover (`src/content/cover.ts`) and the tab disguise
+  (title, one favicon `<link>`, hidden root scrollbar), and undo all of it
+  when the overlay is hidden.
 - **No frameworks in the content script.** Use the `h()` helper in
   `src/themes/shared/dom.ts`; bundle size matters for content scripts.
 - Keep `docs/` current when behavior or structure changes.

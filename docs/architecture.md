@@ -59,6 +59,16 @@ the site's back/forward navigation.
 `src/sources/captures.ts` lists capture specs, `src/themes/index.ts` lists
 themes. The popup builds its menus from them.
 
+## No flash of the real page
+
+Settings live in extension storage, which can only be read asynchronously,
+and Threads sends server-rendered HTML that can paint before the read
+finishes. So `content.ts` puts up a blank cover (`src/content/cover.ts`)
+synchronously at `document_start` and removes it once the controller has
+mounted (or found the disguise turned off), and always on failure. The cover
+holds no content, and nothing about the user is written to the site's own
+storage to decide it.
+
 ## Keyboard
 
 The controller listens for keys on `window` in the capture phase, before the

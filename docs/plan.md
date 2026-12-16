@@ -50,7 +50,7 @@ the requests their users file. Each step is one commit.
 | 16  | Full-size picture viewer with <kbd>←</kbd>/<kbd>→</kbd>                                                                                           | todo   |
 | 17  | Interface in Traditional Chinese as well as English, following the browser's language                                                             | todo   |
 | 18  | Code-review theme: the feed as a list of pull requests waiting for review (no third-party branding)                                               | todo   |
-| 19  | Check whether the real page flashes before the overlay mounts on a hard reload; hide it synchronously if so                                       | todo   |
+| 19  | Check whether the real page flashes before the overlay mounts on a hard reload; hide it synchronously if so                                       | done   |
 
 Not planned: sorting the inbox or grouping it by date, since the inbox keeps
 the site's order (see `architecture.md`).
