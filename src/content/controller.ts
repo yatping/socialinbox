@@ -1,7 +1,7 @@
 import type { SourceAdapter } from '../core/adapter';
 import { DEFAULT_BRANDING, EXTERNAL_TAG, type Branding } from '../core/branding';
 import { DECOY_UNREAD, decoyPosts } from '../core/decoy';
-import type { Post } from '../core/model';
+import type { Media, Post } from '../core/model';
 import { matches } from '../core/search';
 import { themeFor, type Settings } from '../core/settings';
 import type { PostStore } from '../core/store';
@@ -34,6 +34,8 @@ export class Controller {
   private cursor?: string;
   /** Search box text. */
   private query = '';
+  /** URL of the picture open in the viewer. */
+  private viewing?: string;
   private frame = 0;
   private disguise: TabDisguise;
   private gotData = false;
@@ -170,11 +172,13 @@ export class Controller {
       ? all.filter((r) => this.store.conversation(r.post.conversationId).some((p) => matches(p, q)))
       : all;
     const root = this.threadPostId ? this.store.get(this.threadPostId) : undefined;
+    const thread = root ? this.store.conversation(root.conversationId) : [];
+    const picturesHidden = !this.settings.showPictures && !(root && this.revealed.has(root.conversationId));
     return {
       sourceName: this.adapter.name,
       view: this.view,
       inbox,
-      thread: root ? this.store.conversation(root.conversationId) : [],
+      thread,
       threadRoot: root,
       loading: !this.gotData || (this.settling() && (this.view === 'thread' ? !root : !all.length)),
       unreadCount: all.filter((r) => r.unread).length,
@@ -182,7 +186,11 @@ export class Controller {
       accountName: this.branding.accountName,
       accountEmail: this.branding.accountEmail,
       subjectPrefix: this.branding.externalTag ? EXTERNAL_TAG : '',
-      picturesHidden: !this.settings.showPictures && !(root && this.revealed.has(root.conversationId)),
+      picturesHidden,
+      viewer:
+        this.view === 'thread' && root && !picturesHidden
+          ? viewerAt(thread.length ? thread : [root], this.viewing)
+          : undefined,
       cursorId: this.cursor,
       query: q,
     };
@@ -218,6 +226,7 @@ export class Controller {
   private toggleDecoy(): void {
     this.decoy = this.decoy ? undefined : newDecoy();
     this.cursor = undefined;
+    this.viewing = undefined;
     // What was typed in the search box would give the game away.
     this.query = '';
     const input = this.searchInput();
@@ -257,6 +266,7 @@ export class Controller {
   private actions: ViewActions = {
     openPost: (post: Post) => {
       this.cursor = post.conversationId;
+      this.viewing = undefined;
       if (this.decoy) {
         this.decoy.openId = post.id;
         this.decoy.read.add(post.id);
@@ -271,6 +281,7 @@ export class Controller {
       this.render();
     },
     back: () => {
+      this.viewing = undefined;
       if (this.decoy) {
         this.decoy.openId = undefined;
         this.render();
@@ -297,10 +308,16 @@ export class Controller {
       this.revealed.add(root.conversationId);
       this.render();
     },
+    viewPicture: (url: string | undefined) => {
+      if (this.decoy) return;
+      this.viewing = url;
+      this.render();
+    },
     search: (query: string) => {
       const q = query.trim();
       if (q === this.query) return;
       this.query = q;
+      this.viewing = undefined;
       this.cursor = undefined;
       // Results show in the inbox; leave an open conversation to see them.
       const open = this.decoy ? !!this.decoy.openId : this.view === 'thread';
@@ -345,6 +362,19 @@ export class Controller {
     const ownKeys = !!target?.closest?.('a, button, [tabindex]');
     const vm = this.viewModel();
     const thread = vm.view === 'thread';
+    if (vm.viewer) {
+      const { media, index } = vm.viewer;
+      const to = (i: number) => {
+        if (media[i]) this.actions.viewPicture(media[i]!.url);
+        return true;
+      };
+      if (e.key === 'ArrowRight') return to(index + 1);
+      if (e.key === 'ArrowLeft') return to(index - 1);
+      if (e.key === 'u' || e.key === ' ') {
+        this.actions.viewPicture(undefined);
+        return true;
+      }
+    }
     switch (e.key) {
       case 'j':
         return this.step(vm, 1);
@@ -400,6 +430,7 @@ export class Controller {
     const root = vm.threadRoot;
     if (!root || this.decoy || this.settings.showPictures) return false;
     if (![root, ...vm.thread].some((p) => p.media.length || p.quoted?.media.length)) return false;
+    this.viewing = undefined;
     if (this.revealed.has(root.conversationId)) this.revealed.delete(root.conversationId);
     else this.revealed.add(root.conversationId);
     this.render();
@@ -418,6 +449,14 @@ export class Controller {
     }
     this.schedule();
   };
+}
+
+/** Every picture in a conversation, quoted posts included, and where `url` is among them. */
+function viewerAt(posts: Post[], url: string | undefined): ViewModel['viewer'] {
+  if (!url) return undefined;
+  const media: Media[] = posts.flatMap((p) => [...p.media, ...(p.quoted?.media ?? [])]);
+  const index = media.findIndex((m) => m.url === url);
+  return index === -1 ? undefined : { media, index };
 }
 
 interface Decoy {

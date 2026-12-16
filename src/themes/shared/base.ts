@@ -1,5 +1,6 @@
 import { subjectOf } from '../../core/email';
 import type { Theme, ViewActions, ViewModel } from '../../core/theme';
+import { PictureViewer, VIEWER_STYLES } from './viewer';
 
 const LOAD_MORE_THRESHOLD_PX = 800;
 const RETRY_MS = 2500;
@@ -31,6 +32,7 @@ export abstract class MailTheme implements Theme {
   private lastView: ViewModel['view'] | undefined;
   private lastThreadKey: string | undefined;
   private lastCursor: string | undefined;
+  private viewer?: PictureViewer;
   private inboxScroll = 0;
   private wantMore = true;
   private onScroll = () => {
@@ -52,12 +54,13 @@ export abstract class MailTheme implements Theme {
   mount(root: ShadowRoot, actions: ViewActions): void {
     this.root = root;
     this.actions = actions;
-    adoptStyles(root, this.styles);
+    adoptStyles(root, this.styles + VIEWER_STYLES);
     const { shell, content, scroller } = this.buildShell();
     this.content = content;
     this.scroller = scroller;
     scroller.addEventListener('scroll', this.onScroll, { passive: true });
-    root.appendChild(shell);
+    this.viewer = new PictureViewer(actions);
+    root.append(shell, this.viewer.el);
   }
 
   update(vm: ViewModel): void {
@@ -69,6 +72,7 @@ export abstract class MailTheme implements Theme {
     const node = vm.view === 'thread' ? this.renderThread(vm) : this.renderInbox(vm);
     this.content.replaceChildren(node);
     this.updateChrome(vm);
+    this.viewer?.update(vm.viewer);
 
     if (!switched) this.scroller.scrollTop = keep;
     else this.scroller.scrollTop = vm.view === 'inbox' ? this.inboxScroll : 0;

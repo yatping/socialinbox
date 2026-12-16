@@ -42,6 +42,7 @@ function actions(): ViewActions {
     refresh: vi.fn(),
     showPictures: vi.fn(),
     search: vi.fn(),
+    viewPicture: vi.fn(),
   };
 }
 

@@ -88,6 +88,17 @@ its author or a quoted post). The unread count ignores the filter, and
 <kbd>/</kbd> focuses the input inside the theme's `role="search"` element,
 so a theme's search box must use that role.
 
+## Picture viewer
+
+Clicking an attachment calls `ViewActions.viewPicture(url)`. The controller
+keeps that URL and, while the conversation's pictures are shown, puts
+`ViewModel.viewer` (every picture in the conversation, quoted posts
+included, and the current index) in the view model. `MailTheme` draws it
+with `PictureViewer` from `shared/viewer.ts`, so themes need no code for
+it. <kbd>←</kbd>/<kbd>→</kbd> step through, <kbd>u</kbd> or
+<kbd>Space</kbd> close it, and opening another conversation, searching or
+the decoy (<kbd>Esc</kbd>) close it too.
+
 ## Decoy inbox
 
 <kbd>Esc</kbd> makes the controller build its `ViewModel` from

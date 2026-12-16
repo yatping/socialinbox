@@ -315,7 +315,9 @@ export class OutlookStyleTheme extends MailTheme {
       h(
         'div',
         { class: 'card-body' },
-        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures),
+        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures, (m) =>
+          this.actions.viewPicture(m.url),
+        ),
       ),
     );
   }

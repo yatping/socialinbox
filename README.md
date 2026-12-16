@@ -38,6 +38,8 @@ Nothing leaves your browser.
   come back.
 - **Search.** The search box filters the loaded posts by words, people
   (`@handle`) and replies. Press <kbd>/</kbd> to jump to it.
+- **Picture viewer.** Click a picture to see it full size, and use
+  <kbd>←</kbd>/<kbd>→</kbd> to go through every picture in the conversation.
 - **Boss key.** Press <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> to switch
   between the inbox and the real site.
 - **Tab disguise.** While the inbox is showing, the tab's title and icon look

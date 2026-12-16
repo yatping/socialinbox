@@ -28,14 +28,14 @@ interface BodyClasses {
  * Post body: text, a forwarded-message block for quotes, attachments and a
  * quiet stats line. With `hidePictures`, attachments are listed by name only.
  */
-export function body(post: Post, cls: BodyClasses, hidePictures = false): HTMLElement {
+export function body(post: Post, cls: BodyClasses, hidePictures = false, onOpen?: (m: Media) => void): HTMLElement {
   const stats = cls.stats ? statsOf(post.metrics) : '';
   return h(
     'div',
     null,
     post.text ? h('div', { class: cls.text }, richText(post.text)) : null,
-    post.quoted ? quoteBlock(post.quoted, cls, hidePictures) : null,
-    post.media.length ? attachments(post.media, cls.attachments, hidePictures) : null,
+    post.quoted ? quoteBlock(post.quoted, cls, hidePictures, onOpen) : null,
+    post.media.length ? attachments(post.media, cls.attachments, hidePictures, onOpen) : null,
     stats ? h('div', { class: cls.stats }, stats) : null,
   );
 }
@@ -59,7 +59,7 @@ export function picturesBanner(cls: string, onShow: () => void): HTMLElement {
   );
 }
 
-function quoteBlock(q: Post, cls: BodyClasses, hidePictures: boolean): HTMLElement {
+function quoteBlock(q: Post, cls: BodyClasses, hidePictures: boolean, onOpen?: (m: Media) => void): HTMLElement {
   return h(
     'div',
     { class: cls.quote },
@@ -68,7 +68,7 @@ function quoteBlock(q: Post, cls: BodyClasses, hidePictures: boolean): HTMLEleme
     h('div', null, `Date: ${new Date(q.createdAt).toLocaleString()}`),
     h('br'),
     q.text ? h('div', { class: cls.text }, richText(q.text)) : null,
-    q.media.length ? attachments(q.media, cls.attachments, hidePictures) : null,
+    q.media.length ? attachments(q.media, cls.attachments, hidePictures, onOpen) : null,
   );
 }
 
@@ -76,7 +76,7 @@ function quoteBlock(q: Post, cls: BodyClasses, hidePictures: boolean): HTMLEleme
  * Attachment tiles. Hidden tiles have no `<img>` at all, so nothing is drawn
  * (or fetched) until the user asks for pictures.
  */
-export function attachments(media: Media[], cls: string, hidden = false): HTMLElement {
+export function attachments(media: Media[], cls: string, hidden = false, onOpen?: (m: Media) => void): HTMLElement {
   return h(
     'div',
     { class: cls },
@@ -92,7 +92,24 @@ export function attachments(media: Media[], cls: string, hidden = false): HTMLEl
       }
       return h(
         'a',
-        { class: `${cls}-item`, href: m.url, target: '_blank', rel: 'noopener noreferrer', title: m.alt ?? '' },
+        {
+          class: `${cls}-item`,
+          href: m.url,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          title: m.alt ?? '',
+          // Open in the viewer; the plain link still works for middle-click and "open in new tab".
+          on: onOpen
+            ? {
+                click: (e: Event) => {
+                  const me = e as MouseEvent;
+                  if (me.button !== 0 || me.ctrlKey || me.metaKey || me.shiftKey) return;
+                  e.preventDefault();
+                  onOpen(m);
+                },
+              }
+            : undefined,
+        },
         h('img', { src: m.url, alt: m.alt ?? '', referrerpolicy: 'no-referrer', loading: 'lazy' }),
         name,
       );

@@ -282,7 +282,9 @@ export class GmailStyleTheme extends MailTheme {
           p.repostedBy ? `via ${p.repostedBy.name}` : 'to me',
           icon(ICONS.chevronDown, 'icon small'),
         ),
-        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures),
+        body(p, { text: 'msg-text', quote: 'quote', attachments: 'atts', stats: 'stats' }, hidePictures, (m) =>
+          this.actions.viewPicture(m.url),
+        ),
       ),
     );
   }

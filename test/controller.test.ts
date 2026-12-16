@@ -264,6 +264,40 @@ describe('Controller', () => {
     expect(shadow()!.querySelector('.subject')?.textContent).not.toContain('[External]');
   });
 
+  it('opens pictures in a viewer, steps through the conversation, and closes for the decoy', async () => {
+    const { store, shadow, controller } = setup();
+    controller.setSettings({ ...DEFAULT_SETTINGS, showPictures: true });
+    const img = (n: number) => ({ type: 'image' as const, url: `https://img/${n}.jpg` });
+    store.add([
+      { post: makePost({ id: '1', conversationId: 'c1', media: [img(1), img(2)] }), origin: 'timeline' },
+      {
+        post: makePost({ id: '2', conversationId: 'c1', createdAt: Date.UTC(2026, 11, 11), media: [img(3)] }),
+        origin: 'thread',
+      },
+    ]);
+    await frame();
+    press('j');
+    press('o');
+    const viewer = () => shadow()!.querySelector<HTMLElement>('.viewer')!;
+    expect(viewer().hidden).toBe(true);
+    shadow()!.querySelectorAll<HTMLElement>('.atts-item')[1]!.click();
+    expect(viewer().hidden).toBe(false);
+    expect(viewer().textContent).toContain('2 of 3');
+    press('ArrowRight');
+    expect(viewer().querySelector('img')?.getAttribute('src')).toBe('https://img/3.jpg');
+    press('ArrowRight'); // stays on the last one
+    expect(viewer().textContent).toContain('3 of 3');
+    press('ArrowLeft');
+    expect(viewer().textContent).toContain('2 of 3');
+    escKey();
+    expect(viewer().hidden).toBe(true);
+    escKey();
+    expect(viewer().hidden).toBe(true);
+    shadow()!.querySelectorAll<HTMLElement>('.atts-item')[0]!.click();
+    (viewer().querySelector('[title="Close"]') as HTMLElement).click();
+    expect(viewer().hidden).toBe(true);
+  });
+
   it('turns off when disabled in settings', async () => {
     const { controller, shadow } = setup();
     controller.setSettings({ ...DEFAULT_SETTINGS, enabled: false });

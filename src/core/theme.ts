@@ -1,4 +1,4 @@
-import type { Post } from './model';
+import type { Media, Post } from './model';
 
 /** One inbox row: a conversation, shown by the first post the site gave us. */
 export interface InboxRow {
@@ -30,6 +30,8 @@ export interface ViewModel {
   picturesHidden: boolean;
   /** The conversation the keyboard cursor is on (j/k), if any. Themes mark that row with aria-current. */
   cursorId?: string;
+  /** The picture viewer, when open: every picture in the open conversation and which one shows. */
+  viewer?: { media: Media[]; index: number };
   /** The search box's text; `inbox` holds only the matching rows. */
   query: string;
 }
@@ -43,6 +45,8 @@ export interface ViewActions {
   refresh(): void;
   /** Show the pictures in the open conversation. */
   showPictures(): void;
+  /** Open the picture viewer at this attachment URL, or close it with undefined. */
+  viewPicture(url: string | undefined): void;
   /** Filter the inbox. Themes call this as the user types in their search box. */
   search(query: string): void;
 }

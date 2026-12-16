@@ -29,6 +29,9 @@ site, so every theme works with every source.
   `AccountSlot` from `shared/parts.ts`, which falls back to your placeholder.
 - `subjectPrefix`: put it in front of every subject you show (`""` or
   `"[External] "`).
+- `viewer`: drawn for you by `MailTheme`. Pass
+  `(m) => this.actions.viewPicture(m.url)` as `body()`'s last argument so a
+  click on an attachment opens it.
 - `query`: the search text. When `inbox` is empty and `query` is set, say
   that nothing matched rather than that the inbox is empty.
 
