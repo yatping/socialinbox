@@ -16,7 +16,7 @@ Nothing leaves your browser.
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/fpeaegipegfhcloaemiedcjdfmjheoac?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/socialinbox/fpeaegipegfhcloaemiedcjdfmjheoac)
 [![Latest release](https://img.shields.io/github/v/release/yatping/socialinbox)](https://github.com/yatping/socialinbox/releases/latest)
 ![Chrome](https://img.shields.io/badge/Chrome-MV3-4285F4)
-![Firefox](https://img.shields.io/badge/Firefox-128%2B-FF7139)
+![Firefox](https://img.shields.io/badge/Firefox-140%2B-FF7139)
 
 <img src="docs/images/gmail-style-inbox.png" alt="The X home feed shown as a Gmail-style inbox" width="900">
 
@@ -91,7 +91,7 @@ automatically. Edge and Brave can install from the Chrome Web Store too.
    [latest release](https://github.com/yatping/socialinbox/releases/latest).
 2. **Chrome, Edge, Brave:** unzip it, open `chrome://extensions`, turn on
    **Developer mode**, click **Load unpacked** and choose the unzipped folder.
-3. **Firefox 128+:** open `about:debugging#/runtime/this-firefox`, click
+3. **Firefox 140+:** open `about:debugging#/runtime/this-firefox`, click
    **Load Temporary Add-on** and choose the zip (or its `manifest.json`).
 
 ### From source

@@ -21,7 +21,7 @@ node scripts/make-icons.mjs   # regenerate toolbar icons
 - **Chrome / Edge:** `chrome://extensions` → Developer mode → Load unpacked →
   `dist/chrome`. After a rebuild, press the reload icon on the extension's
   card, then reload the site's tab.
-- **Firefox 128+:** `about:debugging#/runtime/this-firefox` → Load Temporary
+- **Firefox 140+:** `about:debugging#/runtime/this-firefox` → Load Temporary
   Add-on → `dist/firefox/manifest.json`.
 
 ## Debugging

@@ -14,7 +14,12 @@ const targets = {
   firefox: (m) => ({
     ...m,
     browser_specific_settings: {
-      gecko: { id: 'socialinbox@socialinbox.extension', strict_min_version: '128.0' },
+      gecko: {
+        id: 'socialinbox@socialinbox.extension',
+        strict_min_version: '140.0',
+        // Required by addons.mozilla.org for new extensions: we collect nothing.
+        data_collection_permissions: { required: ['none'] },
+      },
     },
   }),
 };
@@ -47,7 +52,7 @@ for (const [name, transform] of Object.entries(targets)) {
     outdir,
     bundle: true,
     format: 'iife',
-    target: ['chrome120', 'firefox128'],
+    target: ['chrome120', 'firefox140'],
     sourcemap: watch ? 'inline' : false,
     minify: !watch,
     logLevel: 'info',

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-16
+
+### Changed
+
+- Firefox: the manifest declares that the extension collects no data, as
+  addons.mozilla.org requires, and the minimum version is now Firefox 140.
+
 ## [1.2.0] - 2026-12-16
 
 ### Added
