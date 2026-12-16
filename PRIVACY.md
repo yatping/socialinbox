@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: December 11, 2026_
+_Last updated: December 16, 2026_
 
 SocialInbox is a browser extension that changes how supported social media
 sites look in your browser. It is designed to collect nothing.
@@ -14,24 +14,31 @@ your device, in the page you are viewing.
 
 ## What SocialInbox stores
 
-- Your settings (on/off and which theme to use for each site), in your
-  browser's extension storage. If you use browser sync, your browser may sync
-  these settings between your own devices.
-- Your own logo, if you upload one, as a small PNG in your browser's local
-  extension storage. It is not synced and never leaves your device.
-- Which conversations you have opened, in the tab's session storage, so they
-  show as read. This is erased when the tab closes.
+- Your settings (on/off, which look to use for each site, whether pictures
+  show without asking, and the interface language), in your browser's
+  extension storage. If you use browser sync, your browser may sync these
+  settings between your own devices.
+- Your own logo, if you upload one, as a small PNG, and the account name,
+  email address and tab title you type on the settings page, if any. These
+  are kept in your browser's local extension storage. They are not synced
+  and never leave your device. The name, address and title are whatever you
+  choose to type; they do not need to be real.
+- Which conversations you have opened, and whether the decoy inbox is
+  showing, in the tab's session storage, so they survive a page reload. This
+  is erased when the tab closes.
 
 ## What SocialInbox sends
 
 Nothing. The extension makes no network requests of its own, has no
 analytics or tracking, and does not share or sell data. Images in the inbox
 load directly from the social site's own servers, exactly as they would on
-the site itself.
+the site itself, and pictures attached to posts load only after you choose
+to show them.
 
 ## Permissions
 
-- `storage`: to save your settings and your logo.
+- `storage`: to save your settings, your logo and the account details you
+  type.
 - Access to the supported sites: to read their feed data and draw the inbox.
 
 ## Changes
