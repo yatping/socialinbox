@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- SocialInbox icon: an envelope in sunglasses with feed cards tucked inside. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <clipPath id="clip"><rect x="4" y="4" width="120" height="120" rx="28"/></clipPath>
+  </defs>
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#tile)"/>
+  <g clip-path="url(#clip)">
+    <!-- Feed cards: video, photo, chat. -->
+    <g transform="rotate(-14 38 52)">
+      <rect x="22" y="32" width="32" height="42" rx="6" fill="#FFD6DB"/>
+      <rect x="26" y="36" width="24" height="17" rx="3.5" fill="#F25668"/>
+      <path d="M35 40.5v8l7-4z" fill="#fff"/>
+    </g>
+    <g transform="rotate(14 90 52)">
+      <rect x="74" y="32" width="32" height="42" rx="6" fill="#DCD7FF"/>
+      <rect x="78" y="36" width="24" height="17" rx="3.5" fill="#8C80EC"/>
+      <path d="M84 40.5h12a2.5 2.5 0 0 1 2.5 2.5v4.5a2.5 2.5 0 0 1-2.5 2.5h-7l-3.5 3v-3h-1.5a2.5 2.5 0 0 1-2.5-2.5V43a2.5 2.5 0 0 1 2.5-2.5z" fill="#fff"/>
+    </g>
+    <g transform="rotate(-3 64 46)">
+      <rect x="46" y="22" width="36" height="50" rx="7" fill="#FFF1C2"/>
+      <rect x="50" y="26" width="28" height="20" rx="4" fill="#8CC8F8"/>
+      <circle cx="72" cy="31" r="3" fill="#FFD84A"/>
+      <path d="M50 42l8-8 6 6 4-4 10 10v0a4 4 0 0 1-4 4H54a4 4 0 0 1-4-4z" fill="#3E8FD6"/>
+      <rect x="51" y="51" width="22" height="4" rx="2" fill="#C9C2A8"/>
+    </g>
+    <!-- Sparkle. -->
+    <g stroke="#FFDB3D" stroke-width="5" stroke-linecap="round">
+      <path d="M101 15l-2 9"/><path d="M114 22l-6 8"/><path d="M118 36l-8 4"/>
+    </g>
+  </g>
+  <!-- Envelope pocket. -->
+  <path d="M20 66q44-12 88 0v34a10 10 0 0 1-10 10H30a10 10 0 0 1-10-10z" fill="#FBFCFC"/>
+  <path d="M22 106l26-20M106 106l-26-20M22 68l20 15M106 68l-20 15" stroke="#CFDCDF" stroke-width="2.5" stroke-linecap="round"/>
+  <!-- Sunglasses. -->
+  <path d="M30 76.5q0-2.5 2.5-2.5h22q3 0 2.5 3l-1.5 7q-1.5 7-9.5 7h-5q-8 0-10-8z" fill="#1E1E1E"/>
+  <path d="M98 76.5q0-2.5-2.5-2.5h-22q-3 0-2.5 3l1.5 7q1.5 7 9.5 7h5q8 0 10-8z" fill="#1E1E1E"/>
+  <path d="M56 76.5q8-3 16 0" stroke="#1E1E1E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <path d="M41 87l7-10M81 87l7-10" stroke="#7A7A7A" stroke-width="3" stroke-linecap="round"/>
+  <!-- Smile. -->
+  <path d="M58 97q6 5 12 0" stroke="#1E1E1E" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

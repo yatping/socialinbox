@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- SocialInbox icon for 16-32px: the same layout as icon.svg with the fine
+       detail (card contents, sparkle, glare) removed and the shapes enlarged. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B82F6"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <clipPath id="clip"><rect x="0" y="0" width="128" height="128" rx="28"/></clipPath>
+  </defs>
+  <rect x="0" y="0" width="128" height="128" rx="28" fill="url(#tile)"/>
+  <g clip-path="url(#clip)">
+    <g transform="rotate(-14 34 48)">
+      <rect x="14" y="24" width="38" height="48" rx="7" fill="#FFD6DB"/>
+      <rect x="19" y="29" width="28" height="20" rx="4" fill="#F25668"/>
+    </g>
+    <g transform="rotate(14 94 48)">
+      <rect x="76" y="24" width="38" height="48" rx="7" fill="#DCD7FF"/>
+      <rect x="81" y="29" width="28" height="20" rx="4" fill="#8C80EC"/>
+    </g>
+    <g transform="rotate(-3 64 42)">
+      <rect x="44" y="14" width="40" height="56" rx="8" fill="#FFF1C2"/>
+      <rect x="49" y="19" width="30" height="24" rx="4.5" fill="#3E8FD6"/>
+    </g>
+  </g>
+  <path d="M12 62q52-14 104 0v42a12 12 0 0 1-12 12H24a12 12 0 0 1-12-12z" fill="#FBFCFC"/>
+  <path d="M20 73.5q0-3 3-3h28q3.5 0 3 3.5l-2 9q-2 9-12 9h-6q-10 0-12-10z" fill="#1E1E1E"/>
+  <path d="M108 73.5q0-3-3-3h-28q-3.5 0-3 3.5l2 9q2 9 12 9h6q10 0 12-10z" fill="#1E1E1E"/>
+  <path d="M52 73q12-4 24 0" stroke="#1E1E1E" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M55 101q9 7 18 0" stroke="#1E1E1E" stroke-width="5" fill="none" stroke-linecap="round"/>
+</svg>

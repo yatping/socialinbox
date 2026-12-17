@@ -13,7 +13,7 @@ npm run typecheck    # tsc --noEmit
 npm run format       # format everything with Prettier
 npm run check        # typecheck + format check + tests
 npm run preview      # dist/preview/index.html: themes with sample data
-node scripts/make-icons.mjs   # regenerate toolbar icons
+node scripts/make-icons.mjs   # icons from assets/brand/*.svg (needs rsvg-convert)
 ```
 
 ## Loading the extension

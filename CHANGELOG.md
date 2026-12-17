@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-17
+
+### Changed
+
+- A new icon: an envelope in sunglasses with feed cards tucked inside. Store
+  images and promo tiles show it too.
+
 ## [1.2.1] - 2026-12-16
 
 ### Changed
@@ -102,7 +109,10 @@ First release.
   links to the source code.
 - Chrome (Manifest V3) and Firefox 128+ builds.
 
-[Unreleased]: https://github.com/yatping/socialinbox/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/yatping/socialinbox/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/yatping/socialinbox/compare/v1.2.1...v1.2.2
+[1.2.1]: https://github.com/yatping/socialinbox/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/yatping/socialinbox/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/yatping/socialinbox/compare/v1.0.2...v1.1.0
 [1.0.2]: https://github.com/yatping/socialinbox/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/yatping/socialinbox/compare/v1.0.0...v1.0.1

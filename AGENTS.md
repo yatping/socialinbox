@@ -38,6 +38,7 @@ src/themes/shared MailTheme base class, h() DOM helper, icons, post parts
 src/themes/index  theme registry
 src/popup/        settings popup
 src/preview/      theme preview page with made-up sample posts
+assets/brand/     icon SVG sources (scripts/make-icons.mjs renders them)
 static/           manifest template, icons, popup html/css
 scripts/          build, preview and icon scripts
 test/             vitest specs and JSON fixtures
